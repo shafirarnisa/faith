@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F4D32">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Steady Steps">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>SN's steady steps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600&family=Scheherazade+New:wght@400;700&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
+<style>
+/* Palette: forest #0F4D32 · cream #F7F4EB · sand #DECBA4 */
+:root{
+  --green:#0F4D32; --cream:#F7F4EB; --sand:#DECBA4;
+  --bg:var(--cream); --card:#FFFDF8; --fg:#1B2A22; --muted:#6E6B5E; --line:#E8DFCB;
+  --accent:var(--green); --on-accent:var(--cream); --accent-soft:#E9E3D2; --sand-ink:#8E733F; --warn:#B4532A;
+  --f:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-ar:"Scheherazade New","Amiri","Traditional Arabic",serif;
+  --ar-size:1.9rem;
+  --red:#B83A35; --red-soft:#F6DCD9;
+  --h0:#ECE5D3; --h1:#DECBA4; --h2:#A3B08A; --h3:#4F7C5E; --h4:#0F4D32;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0D1A13; --card:#14241B; --fg:#F1ECDE; --muted:#A8A493; --line:#25372C;
+  --accent:#DECBA4; --on-accent:#0D1A13; --accent-soft:#1E3127; --sand-ink:#DECBA4; --warn:#E58A62; color-scheme:dark;
+  --red:#E07A73; --red-soft:#3D2220;
+  --h0:#1A2A21; --h1:#5E5338; --h2:#3E6B4F; --h3:#5E9A74; --h4:#DECBA4;}}
+*{box-sizing:border-box}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--f);font-size:16px;line-height:1.5;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(78px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+.switch input:focus-visible + .trk{outline:2px solid var(--sand-ink);outline-offset:2px}
+em,.it{font-style:italic}
+
+header.app{display:flex;align-items:flex-start;gap:8px;padding:20px 0 8px}
+.brand{flex:1;min-width:0}
+.brand h1{font-weight:800;font-size:1.55rem;letter-spacing:-.02em;margin:0;color:var(--accent);line-height:1.15}
+.brand h1 i{font-weight:500;color:var(--sand-ink)}
+.brand p{margin:2px 0 0;font-style:italic;color:var(--muted);font-size:.88rem}
+.icon-btn{border:0;background:transparent;font-size:1.25rem;padding:6px 8px;border-radius:10px;color:var(--muted)}
+.icon-btn:hover{background:var(--accent-soft)}
+.sync-chip{border:0;border-radius:999px;padding:4px 10px;font-size:.72rem;font-weight:700;background:var(--accent-soft);color:var(--accent);margin-top:6px;white-space:nowrap}
+.sync-chip.err{background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn)}
+.sync-chip.busy{color:var(--muted)}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.tabs button{border:0;background:none;padding:9px 0 11px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.72rem;font-weight:600;color:var(--muted)}
+nav.tabs svg{width:22px;height:22px}
+nav.tabs button.on{color:var(--accent)}
+nav.tabs button.on span{font-weight:800}
+
+.view{display:none;padding-bottom:20px}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.muted{color:var(--muted)} .small{font-size:.85rem}
+h2.sec{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--sand-ink);font-weight:800;margin:20px 2px 8px}
+h2.sec i{text-transform:none;letter-spacing:0;font-weight:500;font-size:.85rem}
+
+.datenav{display:flex;align-items:center;gap:6px;margin:4px 0 12px}
+.datenav .mid{flex:1;text-align:center}
+.datenav .d{font-weight:800;font-size:1.05rem;letter-spacing:-.01em}
+.datenav .h{font-size:.82rem;color:var(--muted);font-style:italic}
+.navbtn{border:1px solid var(--line);background:var(--card);border-radius:12px;width:42px;height:42px;font-size:1.1rem}
+.todaybtn{display:block;margin:-4px auto 12px;border:0;background:var(--accent-soft);color:var(--accent);font-size:.8rem;font-weight:700;border-radius:999px;padding:5px 14px}
+
+.progress{height:10px;background:var(--h0);border-radius:999px;overflow:hidden}
+.progress>i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .25s}
+.prow{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.prow b{font-size:1.6rem;font-weight:800;letter-spacing:-.02em}
+
+/* period toggle */
+.period{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.period .txt{flex:1}
+.period .txt b{display:block;font-weight:700}
+.period .txt span{font-size:.82rem;color:var(--muted);font-style:italic}
+.switch{position:relative;width:48px;height:28px;flex:none}
+.switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.switch .trk{position:absolute;inset:0;border-radius:999px;background:var(--h0);transition:.2s;pointer-events:none}
+.switch .trk::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s}
+.switch input:checked + .trk{background:var(--red)}
+.switch input:checked + .trk::after{left:23px}
+.period.on{background:var(--red-soft);border-color:color-mix(in srgb,var(--red) 35%,var(--line))}
+.period.on .txt b{color:var(--red)}
+
+.chk{list-style:none;margin:0;padding:0}
+.chk li+li{border-top:1px solid var(--line)}
+.chk button{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;padding:12px 2px;text-align:left}
+.chk button:disabled{cursor:default}
+.box{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-size:.95rem;color:transparent;transition:.15s}
+.chk button[aria-pressed="true"] .box{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.chk .nm{flex:1;font-weight:500}
+.chk button[aria-pressed="true"] .nm{color:var(--muted)}
+.chk button:disabled .nm{color:var(--muted);font-style:italic}
+.chk button:disabled .box{border-style:dashed}
+.tag{font-size:.64rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.tag.fard{background:var(--accent);color:var(--on-accent)}
+.tag.sunnah{background:var(--accent-soft);color:var(--accent)}
+.tag.other{border:1px solid var(--sand);color:var(--sand-ink)}
+.tag.ex{background:transparent;color:var(--sand-ink);font-style:italic;text-transform:none;letter-spacing:0;font-weight:600;font-size:.75rem}
+
+.tq{display:flex;align-items:center;gap:10px;padding:11px 0}
+.tq+.tq{border-top:1px solid var(--line)}
+.tq .info{flex:1;min-width:0}
+.tq .info b{display:block;font-weight:700}
+.tq .info span{font-style:italic}
+.stepper{display:flex;align-items:center;gap:4px}
+.stepper button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:1.1rem}
+.stepper input{width:58px;height:34px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-weight:800}
+
+.calhead{display:flex;align-items:center;gap:6px;margin:4px 0 10px}
+.calhead .t{flex:1;text-align:center;font-weight:800;letter-spacing:-.01em}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.grid .wd{font-size:.7rem;text-align:center;color:var(--muted);font-weight:700;padding-bottom:2px}
+.grid .c{aspect-ratio:1;border-radius:11px;border:0;background:var(--h0);font-size:.86rem;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;color:var(--fg)}
+.grid .c.l1{background:var(--h1)} .grid .c.l2{background:var(--h2)}
+.grid .c.l3{background:var(--h3);color:#fff} .grid .c.l4{background:var(--h4);color:var(--on-accent)}
+.grid .c.haid{background:var(--red-soft);color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+.grid .c .rdot{width:6px;height:6px;border-radius:50%;background:var(--red);margin-top:2px}
+.grid .c.fut{opacity:.35}
+.grid .c.today{outline:2px solid var(--sand-ink);outline-offset:1px}
+.grid .c .dot{width:5px;height:5px;border-radius:50%;background:var(--warn);margin-top:2px}
+.legend{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-size:.72rem;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.legend .hz{margin-left:10px;background:var(--red-soft);box-shadow:inset 0 0 0 1.5px var(--red)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-size:1.6rem;font-weight:800;letter-spacing:-.02em;line-height:1.2;color:var(--accent)}
+.stat span{font-size:.72rem;color:var(--muted);font-style:italic}
+.bars .r{display:grid;grid-template-columns:1fr 2fr 46px;gap:8px;align-items:center;padding:5px 0;font-size:.88rem}
+.bars .r .progress{height:8px}
+.bars .r span:last-child{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.tg h3{margin:0;font-size:1.05rem;font-weight:800}
+.tg .meta{font-size:.82rem;color:var(--muted);margin:2px 0 10px;font-style:italic}
+.tg .nums{display:flex;justify-content:space-between;font-size:.86rem;margin-top:8px;gap:8px;flex-wrap:wrap}
+.pill{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:3px 10px;margin-top:10px}
+.pill.ok{background:var(--accent-soft);color:var(--accent)}
+.pill.late{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.pill.wait{background:var(--h0);color:var(--muted);font-style:italic}
+.row-actions{display:flex;gap:8px;margin-top:12px;align-items:center}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:700;font-size:.9rem;background:var(--accent);color:var(--on-accent)}
+.btn.ghost{background:var(--accent-soft);color:var(--accent)}
+.btn.danger{background:transparent;color:var(--warn);border:1px solid currentColor}
+.btn.block{width:100%}
+.f label{display:block;font-size:.8rem;font-weight:700;color:var(--muted);margin:10px 0 4px}
+.f input,.f select,textarea,select.sel{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 2px}
+.presets button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 11px;font-size:.8rem;font-style:italic}
+
+.doa h3{font-size:1rem;font-weight:800;color:var(--accent);margin:0;flex:1}
+.doa .hd{display:flex;gap:8px;align-items:flex-start}
+.ar{font-family:var(--f-ar);font-size:var(--ar-size);line-height:2.1;direction:rtl;text-align:right;margin:.6rem 0}
+.lat{font-style:italic;font-size:.93rem;margin:.25rem 0}
+.tr{color:var(--muted);font-size:.93rem;margin:.4rem 0 0}
+.tr::before{content:"Meaning · ";font-weight:700;color:var(--sand-ink);font-size:.78rem}
+.src{font-size:.78rem;color:var(--sand-ink);margin-top:10px;font-style:italic}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px;align-items:center}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 13px;font-size:.85rem;font-weight:600}
+.chips button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.chips select{flex:none;width:auto;font:inherit;font-size:.85rem;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.chips #addDua{background:var(--sand);border-color:var(--sand);color:#0F4D32;font-weight:800}
+.ar-in{font-family:var(--f-ar);font-size:1.35rem;line-height:1.9}
+.presets button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-style:normal}
+.doa .acts{display:flex;gap:6px;flex:none}
+.empty{text-align:center;padding:30px 10px}
+.mini{border:0;background:var(--accent-soft);color:var(--accent);font-size:.75rem;font-weight:700;border-radius:8px;padding:5px 10px;flex:none}
+body.no-lat .lat,body.no-tr .tr{display:none}
+
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw);max-height:88vh;background:var(--card);color:var(--fg)}
+dialog::backdrop{background:rgba(15,30,20,.45)}
+.dlg{padding:18px}
+.dlg h2.t{font-weight:800;margin:0 0 4px;font-size:1.3rem;letter-spacing:-.01em}
+.dlg h2.t:focus{outline:none}
+.itm{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--line)}
+.itm input{flex:1;min-width:0;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.itm select{font:inherit;font-size:.8rem;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);max-width:110px}
+.itm button{border:1px solid var(--line);background:var(--bg);border-radius:8px;width:30px;height:32px;padding:0;flex:none}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:.85rem;opacity:0;pointer-events:none;transition:.2s;z-index:50}
+.toast.on{opacity:1}
+.warnbar{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);font-size:.85rem;padding:8px 12px;border-radius:10px;margin-bottom:10px}
+</style></head><body>
+
+<div class="wrap">
+  <header class="app">
+    <div class="brand"><h1 id="appName"></h1><p id="appDesc"></p></div>
+    <button class="sync-chip" id="syncChip" hidden></button>
+    <button class="icon-btn" id="openSettings" aria-label="Settings">⚙︎</button>
+  </header>
+  <div id="storeWarn" class="warnbar" hidden>This browser blocks storage — your entries will be lost when you close the page.</div>
+
+  <!-- TODAY -->
+  <section class="view on" id="v-today">
+    <div class="datenav">
+      <button class="navbtn" id="prevDay" aria-label="Previous day">‹</button>
+      <div class="mid"><div class="d" id="dLabel"></div><div class="h" id="hLabel"></div></div>
+      <button class="navbtn" id="nextDay" aria-label="Next day">›</button>
+    </div>
+    <button class="todaybtn" id="goToday" hidden>Back to today</button>
+    <div class="card">
+      <div class="prow"><span class="muted small"><em>Logged today</em></span><span><b id="pCount">0</b> <span class="muted" id="pTotal">/ 0</span></span></div>
+      <div class="progress"><i id="pBar" style="width:0"></i></div>
+    </div>
+    <div class="card period" id="periodCard">
+      <div class="txt"><b>Period day <i class="muted" style="font-weight:500">(haid)</i></b><span id="periodNote">Prayers are excused and won't break your streak.</span></div>
+      <label class="switch"><input type="checkbox" id="periodToggle" aria-label="Mark as period day"><span class="trk"></span></label>
+    </div>
+    <div class="card" style="padding:6px 14px"><ul class="chk" id="chkList"></ul></div>
+    <div id="tqWrap">
+      <h2 class="sec">Goals <i>· today's progress</i></h2>
+      <div class="card" style="padding:6px 14px" id="tqList"></div>
+    </div>
+  </section>
+
+  <!-- CALENDAR -->
+  <section class="view" id="v-cal">
+    <div class="calhead">
+      <button class="navbtn" id="prevMonth" aria-label="Previous month">‹</button>
+      <div class="t" id="mLabel"></div>
+      <button class="navbtn" id="nextMonth" aria-label="Next month">›</button>
+    </div>
+    <div class="card">
+      <div class="grid" id="calGrid"></div>
+      <div class="legend"><em>Less</em> <i style="background:var(--h0)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i> <em>Complete</em> <i class="hz"></i> <em>Period</em></div>
+      <p class="small muted" style="margin:8px 0 0"><em>Red = period day. Orange dot = a fard prayer wasn't logged. Tap a date to open it.</em></p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="stStreak">0</b><span>day streak, all fard done</span></div>
+      <div class="stat"><b id="stFull">0</b><span>perfect days this month</span></div>
+      <div class="stat"><b id="stPct">0%</b><span>monthly average</span></div>
+    </div>
+    <h2 class="sec">This month <i>· by practice</i></h2>
+    <div class="card bars" id="perItem"></div>
+  </section>
+
+  <!-- GOALS -->
+  <section class="view" id="v-goals">
+    <div id="tgList"></div>
+    <button class="btn block" id="addTarget">+ New goal</button>
+    <p class="small muted"><em>A goal is any amount you want to reach within a period — pages of Qur'an, days of sunnah fasting, times of sadaqah, juz memorised. Log your daily amount in the Today tab and the app works out what's left and your daily pace.</em></p>
+  </section>
+
+  <!-- DUAS -->
+  <section class="view" id="v-doa">
+    <div class="chips" id="doaCats"></div>
+    <div class="chips" style="padding-top:0">
+      <button id="addDua">+ Add dua</button>
+      <button id="tLat" class="on">Latin</button><button id="tTr" class="on">Meaning</button>
+      <button id="aMinus" aria-label="Smaller Arabic">A−</button><button id="aPlus" aria-label="Larger Arabic">A+</button>
+      <select id="arFont" aria-label="Arabic font">
+        <option value="sch">Scheherazade New</option><option value="amiri">Amiri</option><option value="noto">Noto Naskh</option>
+      </select>
+    </div>
+    <div id="doaList"></div>
+    <p class="small muted"><em>Tap Edit on any dua to change it, or add your own. The built-in duas were checked against Qur'an Kemenag and NU Online.</em></p>
+  </section>
+</div>
+
+<nav class="tabs" aria-label="Menu"><div class="in">
+  <button data-v="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m8 12 3 3 5-6"/></svg><span>Today</span></button>
+  <button data-v="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="4"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/></svg><span>Calendar</span></button>
+  <button data-v="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg><span>Goals</span></button>
+  <button data-v="doa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><span>Duas</span></button>
+</div></nav>
+
+<dialog id="dTarget"><form class="dlg f" id="fTarget" method="dialog">
+  <h2 class="t" id="dTargetTitle">New goal</h2>
+  <p class="small muted" style="margin:0"><em>Quick start:</em></p>
+  <div class="presets">
+    <button type="button" data-p="quran2">Khatam Qur'an 2× · 2027</button>
+    <button type="button" data-p="fast">Sunnah fasting</button>
+    <button type="button" data-p="sadaqah">Daily sadaqah</button>
+    <button type="button" data-p="hifz">Memorise a juz</button>
+  </div>
+  <label for="tgName">Goal name</label><input id="tgName" required placeholder="e.g. Read Qur'an 2× in 2027">
+  <div class="two">
+    <div><label for="tgTotal">Target amount</label><input id="tgTotal" type="number" min="1" step="any" required placeholder="e.g. 1208"></div>
+    <div><label for="tgUnit">Unit</label><input id="tgUnit" required placeholder="pages, days, times…" list="units"></div>
+  </div>
+  <datalist id="units"><option value="pages"><option value="ayat"><option value="juz"><option value="days"><option value="times"><option value="rakaat"></datalist>
+  <div class="two">
+    <div><label for="tgStart">Start</label><input id="tgStart" type="date" required></div>
+    <div><label for="tgEnd">End</label><input id="tgEnd" type="date" required></div>
+  </div>
+  <div class="row-actions">
+    <button class="btn" type="submit">Save</button>
+    <button class="btn ghost" type="button" id="cancelTarget">Cancel</button>
+    <span style="flex:1"></span>
+    <button class="btn danger" type="button" id="delTarget" hidden>Delete</button>
+  </div>
+</form></dialog>
+
+<dialog id="dDua"><form class="dlg f" id="fDua" method="dialog">
+  <h2 class="t" id="dDuaTitle" tabindex="-1" autofocus>New dua</h2>
+  <label for="duTitle">Title</label><input id="duTitle" required placeholder="e.g. Morning dhikr">
+  <label for="duLabels">Labels <span style="font-weight:500"><em>· comma-separated, tap to add</em></span></label>
+  <input id="duLabels" placeholder="e.g. Morning, Daily">
+  <div class="presets" id="duLabelChips"></div>
+  <label for="duWhen">When to read <span style="font-weight:500"><em>· optional</em></span></label><input id="duWhen" placeholder="e.g. After Subuh, 3×">
+  <label for="duAr">Arabic</label><textarea id="duAr" rows="4" dir="rtl" lang="ar" class="ar-in" placeholder="اَللّٰهُمَّ ..."></textarea>
+  <label for="duLat">Latin</label><textarea id="duLat" rows="3" placeholder="Allahumma ..."></textarea>
+  <label for="duTr">Meaning</label><textarea id="duTr" rows="3" placeholder="Ya Allah ..."></textarea>
+  <label for="duSrc">Source <span style="font-weight:500"><em>· optional</em></span></label><input id="duSrc" placeholder="e.g. HR Muslim · NU Online">
+  <div class="row-actions">
+    <button class="btn" type="submit">Save</button>
+    <button class="btn ghost" type="button" id="cancelDua">Cancel</button>
+    <span style="flex:1"></span>
+    <button class="btn danger" type="button" id="delDua" hidden>Delete</button>
+  </div>
+  <div class="row-actions" id="duMove" hidden>
+    <button class="btn ghost" type="button" data-mv="-1">↑ Move up</button>
+    <button class="btn ghost" type="button" data-mv="1">↓ Move down</button>
+  </div>
+</form></dialog>
+
+<dialog id="dSettings"><div class="dlg">
+  <h2 class="t" tabindex="-1" autofocus>Settings</h2>
+  <p class="small muted" style="margin:0"><em>Version 4 · duas are editable in the Duas tab.</em></p>
+
+  <h2 class="sec">Google Sheets sync</h2>
+  <p class="small muted" style="margin-top:0"><em>Paste your Apps Script Web App URL and the same secret key as <code>KUNCI</code>. Do this on each device.</em></p>
+  <form class="f" id="fSync" style="margin:0">
+    <label for="syncUrl">Web App URL</label><input id="syncUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+    <label for="syncKey">Secret key</label><input id="syncKey" type="password" autocomplete="off" placeholder="your secret key">
+    <div class="row-actions" style="flex-wrap:wrap">
+      <button class="btn" type="submit">Save &amp; sync</button>
+      <button class="btn danger" type="button" id="syncOff" hidden>Disconnect</button>
+    </div>
+  </form>
+  <p class="small" id="syncInfo" style="margin:8px 0 0"></p>
+
+  <h2 class="sec">Daily practices</h2>
+  <p class="small muted" style="margin-top:0"><em>Fard and Sunnah prayers are excused on period days; "Other" (recitation, dhikr…) stays open.</em></p>
+  <div id="itemEditor"></div>
+  <div class="row-actions"><button class="btn ghost" id="addItem">+ Add practice</button></div>
+
+  <h2 class="sec">Backup</h2>
+  <p class="small muted" style="margin-top:0"><em>Your data lives in this browser (and in your Google Sheet when sync is on). Download a backup now and then.</em></p>
+  <div class="row-actions" style="flex-wrap:wrap">
+    <button class="btn" id="exportBtn">Download backup</button>
+    <button class="btn ghost" id="copyBtn">Copy data</button>
+    <label class="btn ghost" style="cursor:pointer">Restore from file<input type="file" id="importFile" accept=".json,application/json" hidden></label>
+  </div>
+  <label class="small muted" for="pasteData" style="display:block;margin-top:12px"><em>Or paste backup data here:</em></label>
+  <textarea id="pasteData" rows="3" placeholder='{"v":2,...}'></textarea>
+  <div class="row-actions"><button class="btn ghost" id="pasteBtn">Restore from text</button></div>
+
+  <div class="row-actions" style="margin-top:20px"><button class="btn block" id="closeSettings">Done</button></div>
+</div></dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== App name & description — edit freely ===== */
+const APP_NAME = "SN's <i>steady steps</i>";
+const APP_DESC = "consistency over intensity. little by little, day by day.";
+
+/* ===== STARTER DUAS =====
+   Only used the first time the app opens. After that, add & edit duas inside the app (Duas tab). */
+const DATA = [
+ {id:"setelah-sholat", stage:"After Prayer", title:"Duas after the fard prayer",
+  note:"Order follows the @tausiah.muslimah post (\"Day 1 ngafalin doa sholat\").", doas:[
+  {t:"1. Praising & glorifying Allah", src:"A dua commonly practised by the ulama", parts:[{
+    ar:"بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ، اَلْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِيْنَ، حَمْدًا شَاكِرِيْنَ، حَمْدًا نَاعِمِيْنَ، حَمْدًا يُوَافِيْ نِعَمَهُ وَيُكَافِئُ مَزِيْدَهُ، يَا رَبَّنَا لَكَ الْحَمْدُ كَمَا يَنْبَغِيْ لِجَلَالِ وَجْهِكَ وَعَظِيْمِ سُلْطَانِكَ",
+    lat:"Bismillahirrahmanirrahim, alhamdulillahi rabbil 'alamin, hamdan syakirin, hamdan na'imin, hamdan yuwafi ni'amahu wa yukafi'u mazidah, ya rabbana lakal hamdu kama yanbaghi li jalali wajhika wa 'azhimi sulthanik.",
+    tr:"Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang. Segala puji bagi Allah, Tuhan semesta alam, dengan pujian orang-orang yang bersyukur dan orang-orang yang diberi nikmat, pujian yang sepadan dengan nikmat-Nya dan menjamin tambahannya. Wahai Tuhan kami, bagi-Mu segala puji sebagaimana layaknya bagi keagungan wajah-Mu dan kebesaran kekuasaan-Mu."}]},
+  {t:"2. Salawat upon the Prophet ﷺ", parts:[{
+    ar:"اَللّٰهُمَّ صَلِّ وَسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ",
+    lat:"Allahumma sholli wa sallim 'ala sayyidina Muhammad wa 'ala ali sayyidina Muhammad.",
+    tr:"Ya Allah, limpahkanlah shalawat dan salam kepada junjungan kami Nabi Muhammad dan kepada keluarga junjungan kami Nabi Muhammad."}]},
+  {t:"3. Dua for wellbeing in this world & the next", src:"NU Online – Doa Selamat Dunia Akhirat", parts:[{
+    ar:"اَللّٰهُمَّ إِنَّا نَسْأَلُكَ سَلَامَةً فِي الدِّيْنِ، وَعَافِيَةً فِي الْجَسَدِ، وَزِيَادَةً فِي الْعِلْمِ، وَبَرَكَةً فِي الرِّزْقِ، وَتَوْبَةً قَبْلَ الْمَوْتِ، وَرَحْمَةً عِنْدَ الْمَوْتِ، وَمَغْفِرَةً بَعْدَ الْمَوْتِ",
+    lat:"Allahumma inna nas-aluka salamatan fiddin, wa 'afiyatan fil jasad, wa ziyadatan fil 'ilmi, wa barakatan firrizqi, wa taubatan qablal maut, wa rahmatan 'indal maut, wa maghfiratan ba'dal maut.",
+    tr:"Ya Allah, kami memohon kepada-Mu keselamatan dalam agama, kesehatan badan, tambahan ilmu, keberkahan rezeki, taubat sebelum mati, rahmat ketika mati, dan ampunan setelah mati."}]},
+  {t:"4. Dua for an easy passing (sakaratul maut)", src:"NU Online – continuation of Doa Selamat Dunia Akhirat", parts:[{
+    ar:"اَللّٰهُمَّ هَوِّنْ عَلَيْنَا فِيْ سَكَرَاتِ الْمَوْتِ، وَالنَّجَاةَ مِنَ النَّارِ، وَالْعَفْوَ عِنْدَ الْحِسَابِ",
+    lat:"Allahumma hawwin 'alaina fi sakaratil maut, wan najata minan nar, wal 'afwa 'indal hisab.",
+    tr:"Ya Allah, mudahkanlah kami dalam menghadapi sakaratul maut, selamatkan kami dari api neraka, dan berilah ampunan ketika hisab (perhitungan amal)."}]},
+  {t:"5. Dua of Prophet Adam & for a steadfast heart", src:"QS Al-A'raf: 23 + QS Ali 'Imran: 8", parts:[{
+    ar:"رَبَّنَا ظَلَمْنَا أَنْفُسَنَا وَإِنْ لَمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُوْنَنَّ مِنَ الْخَاسِرِيْنَ، رَبَّنَا لَا تُزِغْ قُلُوْبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ",
+    lat:"Rabbana zhalamna anfusana wa illam taghfir lana wa tarhamna lanakunanna minal khasirin. Rabbana la tuzigh qulubana ba'da idz hadaitana wa hab lana min ladunka rahmah, innaka antal wahhab.",
+    tr:"Ya Tuhan kami, kami telah menzalimi diri kami sendiri. Jika Engkau tidak mengampuni dan tidak merahmati kami, niscaya kami termasuk orang-orang yang rugi. Ya Tuhan kami, janganlah Engkau jadikan hati kami berpaling setelah Engkau beri kami petunjuk, dan anugerahkanlah kepada kami rahmat dari sisi-Mu. Sesungguhnya Engkau Maha Pemberi."}]},
+  {t:"6. For a blessed family + the all-encompassing dua", src:"QS Al-Furqan: 74 + QS Al-Baqarah: 201", parts:[{
+    ar:"رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِيْنَ إِمَامًا، رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+    lat:"Rabbana hab lana min azwajina wa dzurriyyatina qurrata a'yun waj'alna lil muttaqina imama. Rabbana atina fiddunya hasanah wa fil akhirati hasanah wa qina 'adzaban nar.",
+    tr:"Ya Tuhan kami, anugerahkanlah kepada kami pasangan dan keturunan sebagai penyejuk mata, dan jadikanlah kami pemimpin bagi orang-orang yang bertakwa. Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, serta lindungilah kami dari azab neraka."}]},
+  {t:"7. Closing tasbih", src:"QS As-Saffat: 180–182", parts:[{
+    ar:"سُبْحَانَ رَبِّكَ رَبِّ الْعِزَّةِ عَمَّا يَصِفُوْنَ، وَسَلَامٌ عَلَى الْمُرْسَلِيْنَ، وَالْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِيْنَ",
+    lat:"Subhana rabbika rabbil 'izzati 'amma yashifun, wa salamun 'alal mursalin, walhamdulillahi rabbil 'alamin.",
+    tr:"Mahasuci Tuhanmu, Tuhan pemilik kemuliaan, dari apa yang mereka sifatkan. Salam sejahtera bagi para rasul. Segala puji bagi Allah, Tuhan semesta alam."}]}
+ ]},
+ {id:"tahajud", stage:"Tahajjud", title:"Tahajjud prayer", doas:[
+  {t:"Dua after Tahajjud", w:"Recited after the salam, or after completing all rakaat of tahajjud.", src:"HR al-Bukhari & Muslim · Al-Adzkar (Imam an-Nawawi) · NU Online", parts:[{
+    ar:"اَللّٰهُمَّ لَكَ الْحَمْدُ أَنْتَ قَيِّمُ السَّمٰوَاتِ وَالْأَرْضِ وَمَنْ فِيْهِنَّ، وَلَكَ الْحَمْدُ أَنْتَ مَلِكُ السَّمٰوَاتِ وَالْأَرْضِ وَمَنْ فِيْهِنَّ، وَلَكَ الْحَمْدُ أَنْتَ نُوْرُ السَّمٰوَاتِ وَالْأَرْضِ وَمَنْ فِيْهِنَّ، وَلَكَ الْحَمْدُ أَنْتَ الْحَقُّ، وَوَعْدُكَ الْحَقُّ، وَلِقَاؤُكَ حَقٌّ، وَقَوْلُكَ حَقٌّ، وَالْجَنَّةُ حَقٌّ، وَالنَّارُ حَقٌّ، وَالنَّبِيُّوْنَ حَقٌّ، وَمُحَمَّدٌ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ حَقٌّ، وَالسَّاعَةُ حَقٌّ. اَللّٰهُمَّ لَكَ أَسْلَمْتُ، وَبِكَ آمَنْتُ، وَعَلَيْكَ تَوَكَّلْتُ، وَإِلَيْكَ أَنَبْتُ، وَبِكَ خَاصَمْتُ، وَإِلَيْكَ حَاكَمْتُ، فَاغْفِرْ لِيْ مَا قَدَّمْتُ وَمَا أَخَّرْتُ وَمَا أَسْرَرْتُ وَمَا أَعْلَنْتُ وَمَا أَنْتَ أَعْلَمُ بِهِ مِنِّيْ، أَنْتَ الْمُقَدِّمُ وَأَنْتَ الْمُؤَخِّرُ، لَا إِلٰهَ إِلَّا أَنْتَ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ",
+    lat:"Allâhumma lakal hamdu, anta qayyimus samâwâti wal ardhi wa man fîhinna. Wa lakal hamdu, anta malikus samâwâti wal ardhi wa man fîhinna. Wa lakal hamdu, anta nûrus samâwâti wal ardhi wa man fîhinna. Wa lakal hamdu antal haqq, wa wa'dukal haqq, wa liqâ'uka haqq, wa qauluka haqq, wal jannatu haqq, wan nâru haqq, wan nabiyyûna haqq, wa Muhammadun shallallâhu 'alaihi wa sallama haqq, was sâ'atu haqq. Allâhumma laka aslamtu, wa bika âmantu, wa 'alaika tawakkaltu, wa ilaika anabtu, wa bika khâshamtu, wa ilaika hâkamtu, faghfir lî mâ qaddamtu wa mâ akhkhartu wa mâ asrartu wa mâ a'lantu wa mâ anta a'lamu bihi minnî. Antal muqaddimu wa antal mu'akhkhiru, lâ ilâha illâ anta. Wa lâ haula wa lâ quwwata illâ billâh.",
+    tr:"Ya Allah, segala puji bagi-Mu. Engkaulah penegak langit, bumi, dan semua yang ada di dalamnya. Segala puji bagi-Mu, Engkaulah Raja langit, bumi, dan semua yang ada di dalamnya. Segala puji bagi-Mu, Engkaulah cahaya langit, bumi, dan semua yang ada di dalamnya. Segala puji bagi-Mu, Engkaulah Yang Maha Benar. Janji-Mu benar, pertemuan dengan-Mu benar, firman-Mu benar, surga itu benar, neraka itu benar, para nabi itu benar, Nabi Muhammad SAW itu benar, dan hari Kiamat itu benar. Ya Allah, kepada-Mu aku berserah diri, kepada-Mu aku beriman, kepada-Mu aku bertawakal, kepada-Mu aku kembali, karena-Mu aku berselisih (membela kebenaran), dan kepada-Mu aku meminta keputusan. Maka ampunilah dosaku yang telah lalu dan yang kemudian, yang kusembunyikan dan yang kutampakkan, serta dosa yang Engkau lebih mengetahuinya daripada aku. Engkaulah Yang Maha Mendahulukan dan Engkaulah Yang Maha Mengakhirkan. Tiada Tuhan selain Engkau. Tiada daya dan kekuatan kecuali dengan pertolongan Allah."}]}
+ ]}
+];
+
+/* ===== STORAGE ===== */
+const KEY="jurnal-ibadah-v1";
+const DEFAULT_ITEMS=[
+  ["tahajud","Tahajud","sunnah"],["qabliyah-subuh","2 rakaat before Subuh","sunnah"],["subuh","Subuh","fard"],
+  ["waqiah","Al-Waqi'ah","other"],["dhuha","Dhuha","sunnah"],["dhuhur","Dhuhur","fard"],["ashar","Ashar","fard"],
+  ["maghrib","Maghrib","fard"],["isya","Isya","fard"],["taubat","Sholat Taubat","sunnah"],["mulk","Al-Mulk","other"]
+].map(([id,name,k])=>({id,name,k,type:k==="fard"?"w":"s"}));
+const OTHER_IDS=["waqiah","mulk"];
+function seedDuas(){ // built-in duas become your editable list
+  const out=[]; DATA.forEach(c=>c.doas.forEach(d=>out.push({id:"d-"+Math.random().toString(36).slice(2,9),labels:[c.stage],t:d.t,w:d.w||"",
+    ar:d.parts.map(p=>p.ar).join("\n"),lat:d.parts.map(p=>p.lat).join("\n"),tr:d.parts.map(p=>p.tr).join("\n"),src:d.src||""})));
+  return out;
+}
+function blank(){return {v:2,items:DEFAULT_ITEMS.map(x=>({...x})),itemsT:0,log:{},logT:{},targets:[],targetsT:0,prog:{},progT:{},duas:seedDuas(),duasT:0,updated:Date.now()}}
+function fixItems(items){ // add kind (fard/sunnah/other) to items from older versions
+  return items.map(i=>{const k=i.k||(i.type==="w"?"fard":OTHER_IDS.includes(i.id)?"other":"sunnah");return {...i,k,type:k==="fard"?"w":"s"}});
+}
+let memOnly=false;
+function load(){
+  try{const s=localStorage.getItem(KEY); if(s) return normalize(JSON.parse(s))}catch(e){memOnly=true}
+  return blank();
+}
+function normalize(d){
+  const b=blank(), o={v:2,
+    items:fixItems(Array.isArray(d.items)&&d.items.length?d.items:b.items), itemsT:d.itemsT||0,
+    log:d.log||{}, logT:d.logT||{}, targets:Array.isArray(d.targets)?d.targets:[], targetsT:d.targetsT||0,
+    prog:d.prog||{}, progT:d.progT||{},
+    duas:Array.isArray(d.duas)?d.duas:seedDuas(), duasT:d.duasT||0, updated:d.updated||Date.now()};
+  for(const x in d) if(!(x in o)) o[x]=d[x]; // keep fields from newer versions
+  if(d.v!==2){
+    for(const x in o.log) o.logT[x]=o.logT[x]||1;
+    for(const x in o.prog) o.progT[x]=o.progT[x]||1;
+    if(Array.isArray(d.items)) o.itemsT=o.itemsT||1;
+    if(o.targets.length) o.targetsT=o.targetsT||1;
+  }
+  return o;
+}
+/* Merge two copies. log/prog: per date, most recent edit wins.
+   Any other field X with a timestamp XT (items, targets, duas, …): the newer whole value wins.
+   The same function runs in Apps Script. */
+function mergeState(a,b){
+  a=a||{}; b=b||{};
+  const o={v:2}, keys=new Set([...Object.keys(a),...Object.keys(b)]);
+  for(const f of ["log","prog"]){
+    const A=a[f]||{},B=b[f]||{},AT=a[f+"T"]||{},BT=b[f+"T"]||{}; o[f]={}; o[f+"T"]={};
+    for(const d of new Set([...Object.keys(A),...Object.keys(B),...Object.keys(AT),...Object.keys(BT)])){
+      const useB=(BT[d]||0)>(AT[d]||0); o[f][d]=(useB?B:A)[d]||{}; o[f+"T"][d]=(useB?BT[d]:AT[d])||0;
+    }
+    keys.delete(f); keys.delete(f+"T");
+  }
+  keys.delete("v"); keys.delete("updated");
+  for(const key of keys){
+    if(key.endsWith("T")&&keys.has(key.slice(0,-1))) continue;
+    const ta=a[key+"T"], tb=b[key+"T"];
+    if(ta!==undefined||tb!==undefined){
+      const useB=(tb||0)>(ta||0);
+      o[key]=useB?(b[key]!==undefined?b[key]:a[key]):(a[key]!==undefined?a[key]:b[key]);
+      o[key+"T"]=Math.max(ta||0,tb||0);
+    } else o[key]=a[key]!==undefined?a[key]:b[key];
+  }
+  o.updated=Math.max(a.updated||0,b.updated||0);
+  return o;
+}
+let S=load();
+function save(){
+  S.updated=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){memOnly=true}
+  document.getElementById("storeWarn").hidden=!memOnly;
+  if(typeof queueSync==="function") queueSync();
+}
+try{localStorage.setItem(KEY+"-t","1");localStorage.removeItem(KEY+"-t")}catch(e){memOnly=true}
+document.getElementById("storeWarn").hidden=!memOnly;
+
+/* ===== UTIL ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const pad=n=>String(n).padStart(2,"0");
+const k=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const P=s=>{const [y,m,dd]=s.split("-").map(Number);return new Date(y,m-1,dd)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const dayDiff=(a,b)=>Math.round((b-a)/864e5);
+const LOC="en-GB";
+const fmtLong=d=>d.toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const fmtShort=d=>d.toLocaleDateString(LOC,{day:"numeric",month:"short",year:"numeric"});
+const nf=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:1});
+function hijri(d){try{return new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(d)}catch(e){return ""}}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1800)}
+const uid=()=>Math.random().toString(36).slice(2,9);
+$("#appName").innerHTML=APP_NAME; $("#appDesc").textContent=APP_DESC;
+
+/* ===== DAY LOGIC (incl. period days) ===== */
+const isPrayer=i=>i.k!=="other";
+const isHaid=key=>!!(S.log[key]||{})._h;
+const applicable=key=>isHaid(key)?S.items.filter(i=>!isPrayer(i)):S.items;
+const dayDone=key=>{const l=S.log[key]||{};return applicable(key).filter(i=>l[i.id]).length};
+const fard=()=>S.items.filter(i=>i.k==="fard");
+function fardOk(key){const l=S.log[key]||{},f=fard();return f.length>0&&f.every(i=>l[i.id])}
+
+/* ===== NAV ===== */
+let view="today";
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+function show(v){
+  view=v;
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  render(); window.scrollTo(0,0);
+}
+
+/* ===== TODAY ===== */
+let cur=today();
+$("#prevDay").onclick=()=>{cur=addDays(cur,-1);renderToday()};
+$("#nextDay").onclick=()=>{cur=addDays(cur,1);renderToday()};
+$("#goToday").onclick=()=>{cur=today();renderToday()};
+const KIND={fard:"Fard",sunnah:"Sunnah",other:"Other"};
+function renderToday(){
+  const key=k(cur), l=S.log[key]||{}, h=isHaid(key);
+  $("#dLabel").textContent=fmtLong(cur);
+  $("#hLabel").textContent=hijri(cur);
+  $("#goToday").hidden=key===k(today());
+  const ap=applicable(key), n=dayDone(key);
+  $("#pCount").textContent=n; $("#pTotal").textContent="/ "+ap.length;
+  $("#pBar").style.width=(ap.length?n/ap.length*100:0)+"%";
+  $("#periodToggle").checked=h; $("#periodCard").classList.toggle("on",h);
+  const yHaid=isHaid(k(addDays(cur,-1)));
+  $("#periodNote").textContent=h?"Prayers are excused today — they won't count against you.":yHaid?"Yesterday was a period day — still on it? Switch on to continue.":"Prayers are excused and won't break your streak.";
+  $("#chkList").innerHTML=S.items.map(i=>{
+    const ex=h&&isPrayer(i);
+    return `<li><button aria-pressed="${!ex&&!!l[i.id]}" data-id="${esc(i.id)}"${ex?" disabled":""}>
+    <span class="box">✓</span><span class="nm">${esc(i.name)}</span>${ex?'<span class="tag ex">excused</span>':`<span class="tag ${i.k}">${KIND[i.k]}</span>`}</button></li>`}).join("");
+  const act=S.targets.filter(g=>key>=g.start&&key<=g.end);
+  $("#tqWrap").hidden=!act.length;
+  $("#tqList").innerHTML=act.map(g=>{
+    const v=(S.prog[key]||{})[g.id]||0, st=tStats(g);
+    return `<div class="tq"><div class="info"><b>${esc(g.name)}</b><span class="small muted">${esc(g.unit)} today · pace ≈ ${nf(Math.ceil(st.perDay))}/day</span></div>
+      <div class="stepper" data-g="${esc(g.id)}"><button data-d="-1" aria-label="Less">−</button>
+      <input inputmode="decimal" value="${v||""}" placeholder="0" aria-label="${esc(g.unit)} today"><button data-d="1" aria-label="More">+</button></div></div>`}).join("");
+}
+$("#chkList").onclick=e=>{
+  const b=e.target.closest("button[data-id]"); if(!b||b.disabled) return;
+  const key=k(cur), id=b.dataset.id; S.log[key]=S.log[key]||{};
+  if(S.log[key][id]) delete S.log[key][id]; else S.log[key][id]=1;
+  S.logT[key]=Date.now(); save(); renderToday();
+};
+$("#periodToggle").onchange=e=>{
+  const key=k(cur); S.log[key]=S.log[key]||{};
+  if(e.target.checked) S.log[key]._h=1; else delete S.log[key]._h;
+  S.logT[key]=Date.now(); save(); renderToday();
+};
+function setProg(gid,val){
+  const key=k(cur); val=Math.max(0,Number(val)||0);
+  S.prog[key]=S.prog[key]||{};
+  if(val) S.prog[key][gid]=val; else delete S.prog[key][gid];
+  S.progT[key]=Date.now(); save();
+}
+$("#tqList").onclick=e=>{
+  const b=e.target.closest("button[data-d]"); if(!b) return;
+  const w=b.closest(".stepper"), inp=w.querySelector("input");
+  const v=Math.max(0,(Number(inp.value)||0)+Number(b.dataset.d)); inp.value=v||"";
+  setProg(w.dataset.g,v); renderToday();
+};
+$("#tqList").addEventListener("input",e=>{const w=e.target.closest(".stepper"); if(w) setProg(w.dataset.g,e.target.value)});
+$("#tqList").addEventListener("change",()=>setTimeout(()=>{if(view==="today") renderToday()},0));
+
+/* ===== CALENDAR ===== */
+let mon=new Date(today().getFullYear(),today().getMonth(),1);
+$("#prevMonth").onclick=()=>{mon=new Date(mon.getFullYear(),mon.getMonth()-1,1);renderCal()};
+$("#nextMonth").onclick=()=>{mon=new Date(mon.getFullYear(),mon.getMonth()+1,1);renderCal()};
+function renderCal(){
+  $("#mLabel").textContent=mon.toLocaleDateString(LOC,{month:"long",year:"numeric"});
+  const start=(mon.getDay()+6)%7, days=new Date(mon.getFullYear(),mon.getMonth()+1,0).getDate(), tk=k(today());
+  let h=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<div class="wd">${d}</div>`).join("");
+  for(let i=0;i<start;i++) h+=`<div></div>`;
+  let full=0,sum=0,counted=0;
+  for(let d=1;d<=days;d++){
+    const dt=new Date(mon.getFullYear(),mon.getMonth(),d), key=k(dt), fut=key>tk, hd=isHaid(key);
+    const T=applicable(key).length, n=dayDone(key), pct=T?n/T:0;
+    const lvl=fut||!n?0:pct>=1?4:pct>=.67?3:pct>=.34?2:1;
+    if(!fut&&!hd){counted++;sum+=pct;if(pct>=1)full++}
+    const miss=!fut&&!hd&&key!==tk&&fard().length&&!fardOk(key)&&n>0;
+    h+=`<button class="c ${hd&&!fut?"haid":"l"+lvl}${fut?" fut":""}${key===tk?" today":""}" data-k="${key}" aria-label="${fmtLong(dt)}${hd?", period day":""}: ${n} of ${T}">${d}${hd&&!fut?'<span class="rdot"></span>':miss?'<span class="dot"></span>':""}</button>`;
+  }
+  $("#calGrid").innerHTML=h;
+  $("#stFull").textContent=full;
+  $("#stPct").textContent=(counted?Math.round(sum/counted*100):0)+"%";
+  // streak: period days are skipped (neither count nor break)
+  let s=0,d=today(); if(!fardOk(k(d))&&!isHaid(k(d))) d=addDays(d,-1);
+  for(let i=0;i<3660;i++){const key=k(d); if(isHaid(key)){d=addDays(d,-1);continue} if(!fardOk(key)) break; s++; d=addDays(d,-1)}
+  $("#stStreak").textContent=s;
+  $("#perItem").innerHTML=S.items.map(i=>{
+    let c=0,den=0;
+    for(let dd=1;dd<=days;dd++){const key=k(new Date(mon.getFullYear(),mon.getMonth(),dd)); if(key>tk) continue;
+      if(isPrayer(i)&&isHaid(key)) continue; den++; if((S.log[key]||{})[i.id]) c++}
+    return `<div class="r"><span>${esc(i.name)}</span><div class="progress"><i style="width:${den?c/den*100:0}%"></i></div><span>${c}/${den}</span></div>`}).join("");
+}
+$("#calGrid").onclick=e=>{const b=e.target.closest("button[data-k]"); if(!b) return; cur=P(b.dataset.k); show("today")};
+
+/* ===== GOALS ===== */
+function tStats(g){
+  let done=0; for(const [key,o] of Object.entries(S.prog)) if(key>=g.start&&key<=g.end&&o[g.id]) done+=Number(o[g.id]);
+  const s=P(g.start), e=P(g.end), t=today(), totalDays=dayDiff(s,e)+1, remain=Math.max(0,g.total-done);
+  const daysLeft=t>e?0:t<s?totalDays:dayDiff(t,e)+1, perDay=daysLeft?remain/daysLeft:remain;
+  const elapsed=t<s?0:t>e?totalDays:dayDiff(s,t)+1, expected=g.total*elapsed/totalDays;
+  return {done,remain,daysLeft,perDay,expected,totalDays,started:t>=s,ended:t>e,basePerDay:g.total/totalDays};
+}
+function renderTargets(){
+  if(!S.targets.length){$("#tgList").innerHTML=`<div class="card muted"><em>No goals yet. Tap the button below to create one.</em></div>`;return}
+  $("#tgList").innerHTML=S.targets.map(g=>{
+    const st=tStats(g), pct=Math.min(100,st.done/g.total*100), u=esc(g.unit);
+    let pill;
+    if(st.done>=g.total) pill=`<span class="pill ok">Reached — alhamdulillah 🎉</span>`;
+    else if(!st.started) pill=`<span class="pill wait">Starts ${fmtShort(P(g.start))}</span>`;
+    else if(st.ended) pill=`<span class="pill late">Period ended · ${nf(st.remain)} ${u} short</span>`;
+    else if(st.done>=st.expected-1e-4) pill=`<span class="pill ok">On track</span>`;
+    else pill=`<span class="pill late">Behind by ${nf(Math.ceil(st.expected-st.done))} ${u}</span>`;
+    return `<div class="card tg"><div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><h3>${esc(g.name)}</h3>
+      <div class="meta">${fmtShort(P(g.start))} – ${fmtShort(P(g.end))} · ${st.totalDays} days · ideal ${nf(Math.round(st.basePerDay*10)/10)} ${u}/day</div></div>
+      <button class="mini" data-edit="${esc(g.id)}">Edit</button></div>
+      <div class="progress"><i style="width:${pct}%"></i></div>
+      <div class="nums"><span><b>${nf(st.done)}</b> / ${nf(g.total)} ${u} (${Math.floor(pct)}%)</span>
+      <span class="muted"><em>${st.ended?"":`${st.daysLeft} days left · need ${nf(Math.ceil(st.perDay))}/day`}</em></span></div>${pill}</div>`}).join("");
+}
+let editing=null;
+function openTarget(g){
+  editing=g?g.id:null;
+  $("#dTargetTitle").textContent=g?"Edit goal":"New goal";
+  $("#tgName").value=g?g.name:""; $("#tgTotal").value=g?g.total:""; $("#tgUnit").value=g?g.unit:"";
+  $("#tgStart").value=g?g.start:k(today()); $("#tgEnd").value=g?g.end:`${today().getFullYear()}-12-31`;
+  $("#delTarget").hidden=!g; $("#dTarget").showModal();
+}
+$("#addTarget").onclick=()=>openTarget(null);
+$("#tgList").onclick=e=>{const b=e.target.closest("[data-edit]"); if(b) openTarget(S.targets.find(g=>g.id===b.dataset.edit))};
+$("#cancelTarget").onclick=()=>$("#dTarget").close();
+const PRESETS={
+  quran2:{name:"Khatam Qur'an 2× in 2027",total:1208,unit:"pages",start:"2027-01-01",end:"2027-12-31"},
+  fast:{name:"Sunnah fasting",total:50,unit:"days"},
+  sadaqah:{name:"Daily sadaqah",total:365,unit:"times"},
+  hifz:{name:"Memorise a juz",total:20,unit:"pages"}
+};
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{
+  const p=PRESETS[b.dataset.p]; $("#tgName").value=p.name; $("#tgTotal").value=p.total; $("#tgUnit").value=p.unit;
+  if(p.start){$("#tgStart").value=p.start;$("#tgEnd").value=p.end}
+});
+$("#fTarget").onsubmit=e=>{
+  e.preventDefault();
+  const g={id:editing||uid(),name:$("#tgName").value.trim(),total:Number($("#tgTotal").value),unit:$("#tgUnit").value.trim(),start:$("#tgStart").value,end:$("#tgEnd").value};
+  if(!g.name||!(g.total>0)||!g.unit||!g.start||!g.end){toast("Please fill in every field");return}
+  if(g.end<g.start){toast("End date must be after the start date");return}
+  const i=S.targets.findIndex(x=>x.id===g.id); if(i>=0) S.targets[i]=g; else S.targets.push(g);
+  S.targetsT=Date.now(); save(); $("#dTarget").close(); render(); toast("Goal saved");
+};
+let delArm=false;
+$("#delTarget").onclick=()=>{
+  if(!delArm){delArm=true;$("#delTarget").textContent="Sure? Tap again";setTimeout(()=>{delArm=false;$("#delTarget").textContent="Delete"},3000);return}
+  S.targets=S.targets.filter(g=>g.id!==editing); S.targetsT=Date.now(); save();
+  delArm=false; $("#delTarget").textContent="Delete"; $("#dTarget").close(); render(); toast("Goal deleted");
+};
+
+/* ===== DUAS (stored in your data, editable, synced) ===== */
+let doaCat="__all";
+const allLabels=()=>{const s=[];S.duas.forEach(d=>(d.labels||[]).forEach(l=>{if(l&&!s.includes(l))s.push(l)}));return s};
+function renderDoa(){
+  const labels=allLabels(); if(doaCat!=="__all"&&!labels.includes(doaCat)) doaCat="__all";
+  $("#doaCats").innerHTML=[`<button data-c="__all" class="${doaCat==="__all"?"on":""}">All</button>`]
+    .concat(labels.map(l=>`<button data-c="${esc(l)}" class="${l===doaCat?"on":""}">${esc(l)}</button>`)).join("");
+  const list=S.duas.filter(d=>doaCat==="__all"||(d.labels||[]).includes(doaCat));
+  if(!list.length){$("#doaList").innerHTML=`<div class="card muted empty"><em>No duas here yet. Tap “+ Add dua”.</em></div>`;return}
+  $("#doaList").innerHTML=list.map(d=>`<div class="card doa"><div class="hd"><h3>${esc(d.t)}</h3>
+      <div class="acts"><button class="mini" data-copy="${esc(d.id)}">Copy</button><button class="mini" data-edit-dua="${esc(d.id)}">Edit</button></div></div>
+      ${d.w?`<p class="small muted" style="margin:.25rem 0 0"><em>${esc(d.w)}</em></p>`:""}
+      ${d.ar?`<p class="ar" lang="ar">${esc(d.ar).replace(/\n/g,"<br>")}</p>`:""}
+      ${d.lat?`<p class="lat">${esc(d.lat).replace(/\n/g,"<br>")}</p>`:""}
+      ${d.tr?`<p class="tr">${esc(d.tr).replace(/\n/g,"<br>")}</p>`:""}
+      ${d.src?`<p class="src">Source: ${esc(d.src)}</p>`:""}
+      ${(d.labels||[]).length?`<p class="small" style="margin:8px 0 0">${d.labels.map(l=>`<span class="tag sunnah" style="margin-right:4px">${esc(l)}</span>`).join("")}</p>`:""}</div>`).join("");
+}
+$("#doaCats").onclick=e=>{const b=e.target.closest("[data-c]"); if(b){doaCat=b.dataset.c;renderDoa()}};
+$("#doaList").onclick=async e=>{
+  const ed=e.target.closest("[data-edit-dua]"); if(ed){openDua(S.duas.find(d=>d.id===ed.dataset.editDua));return}
+  const b=e.target.closest("[data-copy]"); if(!b) return; const d=S.duas.find(x=>x.id===b.dataset.copy); if(!d) return;
+  const txt=[d.t,d.ar,d.lat,d.tr?`Artinya: "${d.tr}"`:"",d.src?`Sumber: ${d.src}`:""].filter(Boolean).join("\n\n");
+  try{await navigator.clipboard.writeText(txt);toast("Dua copied")}catch(err){toast("Couldn't copy")}
+};
+let editingDua=null;
+const parseLabels=s=>[...new Set(s.split(",").map(x=>x.trim()).filter(Boolean))];
+function renderLabelChips(){
+  const cur=parseLabels($("#duLabels").value);
+  $("#duLabelChips").innerHTML=allLabels().map(l=>`<button type="button" data-l="${esc(l)}" class="${cur.includes(l)?"on":""}">${esc(l)}</button>`).join("");
+}
+function openDua(d){
+  editingDua=d?d.id:null;
+  $("#dDuaTitle").textContent=d?"Edit dua":"New dua";
+  $("#duTitle").value=d?d.t:""; $("#duLabels").value=d?(d.labels||[]).join(", "):(doaCat!=="__all"?doaCat:"");
+  $("#duWhen").value=d?d.w||"":""; $("#duAr").value=d?d.ar||"":""; $("#duLat").value=d?d.lat||"":"";
+  $("#duTr").value=d?d.tr||"":""; $("#duSrc").value=d?d.src||"":"";
+  $("#delDua").hidden=!d; $("#duMove").hidden=!d; renderLabelChips(); $("#dDua").showModal();
+}
+$("#addDua").onclick=()=>openDua(null);
+$("#cancelDua").onclick=()=>$("#dDua").close();
+$("#duLabels").addEventListener("input",renderLabelChips);
+$("#duLabelChips").onclick=e=>{
+  const b=e.target.closest("[data-l]"); if(!b) return; let cur=parseLabels($("#duLabels").value); const l=b.dataset.l;
+  cur=cur.includes(l)?cur.filter(x=>x!==l):cur.concat(l); $("#duLabels").value=cur.join(", "); renderLabelChips();
+};
+$("#fDua").onsubmit=e=>{
+  e.preventDefault();
+  const d={id:editingDua||"d-"+uid(),t:$("#duTitle").value.trim(),labels:parseLabels($("#duLabels").value),w:$("#duWhen").value.trim(),
+    ar:$("#duAr").value.trim(),lat:$("#duLat").value.trim(),tr:$("#duTr").value.trim(),src:$("#duSrc").value.trim()};
+  if(!d.t){toast("Give the dua a title");return}
+  if(!d.ar&&!d.lat&&!d.tr){toast("Add the Arabic, Latin or meaning");return}
+  const i=S.duas.findIndex(x=>x.id===d.id); if(i>=0) S.duas[i]=d; else S.duas.push(d);
+  S.duasT=Date.now(); save(); $("#dDua").close(); renderDoa(); toast("Dua saved");
+};
+$("#duMove").onclick=e=>{
+  const b=e.target.closest("[data-mv]"); if(!b) return; const i=S.duas.findIndex(x=>x.id===editingDua), j=i+Number(b.dataset.mv);
+  if(i<0||j<0||j>=S.duas.length) return; [S.duas[i],S.duas[j]]=[S.duas[j],S.duas[i]];
+  S.duasT=Date.now(); save(); renderDoa(); toast(b.dataset.mv==="-1"?"Moved up":"Moved down");
+};
+let delDuaArm=false;
+$("#delDua").onclick=()=>{
+  if(!delDuaArm){delDuaArm=true;$("#delDua").textContent="Sure? Tap again";setTimeout(()=>{delDuaArm=false;$("#delDua").textContent="Delete"},3000);return}
+  S.duas=S.duas.filter(d=>d.id!==editingDua); S.duasT=Date.now(); save();
+  delDuaArm=false; $("#delDua").textContent="Delete"; $("#dDua").close(); renderDoa(); toast("Dua deleted");
+};
+const pref={get(x){try{return localStorage.getItem(x)}catch(e){return null}},set(x,v){try{localStorage.setItem(x,v)}catch(e){}}};
+let arSize=parseFloat(pref.get("arSize"))||1.9;
+const applyAr=()=>document.documentElement.style.setProperty("--ar-size",arSize+"rem"); applyAr();
+$("#aPlus").onclick=()=>{arSize=Math.min(3.4,+(arSize+.2).toFixed(1));applyAr();pref.set("arSize",arSize)};
+$("#aMinus").onclick=()=>{arSize=Math.max(1.2,+(arSize-.2).toFixed(1));applyAr();pref.set("arSize",arSize)};
+const AR_FONTS={sch:'"Scheherazade New","Amiri",serif',amiri:'"Amiri","Scheherazade New",serif',noto:'"Noto Naskh Arabic","Amiri",serif'};
+function applyFont(v){document.documentElement.style.setProperty("--f-ar",AR_FONTS[v]||AR_FONTS.sch);$("#arFont").value=AR_FONTS[v]?v:"sch"}
+applyFont(pref.get("arFont")||"sch");
+$("#arFont").onchange=e=>{applyFont(e.target.value);pref.set("arFont",e.target.value)};
+function tog(btn,cls,key){const set=on=>{btn.classList.toggle("on",on);document.body.classList.toggle(cls,!on);pref.set(key,on?"1":"0")};
+  set(pref.get(key)!=="0"); btn.onclick=()=>set(!btn.classList.contains("on"))}
+tog($("#tLat"),"no-lat","showLat"); tog($("#tTr"),"no-tr","showTr");
+
+/* ===== SETTINGS ===== */
+const openSettingsBase=()=>{renderItems();$("#dSettings").showModal()};
+$("#closeSettings").onclick=()=>{$("#dSettings").close();render()};
+function renderItems(){
+  $("#itemEditor").innerHTML=S.items.map((i,n)=>`<div class="itm" data-i="${n}">
+    <input value="${esc(i.name)}" aria-label="Practice name">
+    <select aria-label="Kind">${Object.entries({fard:"Fard prayer",sunnah:"Sunnah prayer",other:"Other"}).map(([v,t])=>`<option value="${v}"${i.k===v?" selected":""}>${t}</option>`).join("")}</select>
+    <button data-a="up" aria-label="Move up">↑</button><button data-a="down" aria-label="Move down">↓</button><button data-a="del" aria-label="Remove">✕</button></div>`).join("");
+}
+$("#itemEditor").addEventListener("change",e=>{
+  const r=e.target.closest(".itm"); if(!r) return; const it=S.items[+r.dataset.i];
+  if(e.target.tagName==="INPUT"){const v=e.target.value.trim(); if(v) it.name=v} else {it.k=e.target.value; it.type=it.k==="fard"?"w":"s"}
+  S.itemsT=Date.now(); save();
+});
+$("#itemEditor").onclick=e=>{
+  const b=e.target.closest("button[data-a]"); if(!b) return; const n=+b.closest(".itm").dataset.i;
+  if(b.dataset.a==="up"&&n>0) [S.items[n-1],S.items[n]]=[S.items[n],S.items[n-1]];
+  if(b.dataset.a==="down"&&n<S.items.length-1) [S.items[n+1],S.items[n]]=[S.items[n],S.items[n+1]];
+  if(b.dataset.a==="del") S.items.splice(n,1);
+  S.itemsT=Date.now(); save(); renderItems();
+};
+$("#addItem").onclick=()=>{S.items.push({id:"i-"+uid(),name:"New practice",k:"other",type:"s"});S.itemsT=Date.now();save();renderItems();
+  const ins=$("#itemEditor").querySelectorAll("input"); ins[ins.length-1].select()};
+const dump=()=>JSON.stringify(S);
+$("#exportBtn").onclick=()=>{
+  try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([dump()],{type:"application/json"}));
+    a.download=`steady-steps-${k(today())}.json`;document.body.appendChild(a);a.click();a.remove();toast("Backup downloaded")}
+  catch(e){toast("Download failed — use Copy data")}
+};
+$("#copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(dump());toast("Data copied")}catch(e){$("#pasteData").value=dump();toast("Copy it from the text box")}};
+function restore(txt){
+  try{const d=JSON.parse(txt); if(!d||typeof d!=="object"||!("log" in d)) throw 0;
+    S=normalize(d); const now=Date.now();
+    S.itemsT=now; S.targetsT=now; S.duasT=now; for(const x in S.log) S.logT[x]=now; for(const x in S.prog) S.progT[x]=now;
+    save(); render(); renderItems(); toast("Data restored")}
+  catch(e){toast("That backup isn't valid")}
+}
+$("#importFile").onchange=e=>{const f=e.target.files[0]; if(!f) return; f.text().then(restore); e.target.value=""};
+$("#pasteBtn").onclick=()=>restore($("#pasteData").value);
+
+/* ===== GOOGLE SHEETS SYNC ===== */
+const SKEY="jurnal-ibadah-sync";
+let SC=(()=>{try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){return {}}})();
+const saveSC=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SC))}catch(e){}};
+let syncTimer=null, syncing=false, again=false, syncState="idle", syncMsg="";
+const syncOn=()=>!!(SC.url&&SC.key);
+function queueSync(){ if(!syncOn()) return; clearTimeout(syncTimer); syncTimer=setTimeout(doSync,2500); setChip("busy") }
+function setChip(st,msg){
+  syncState=st; syncMsg=msg||"";
+  const c=$("#syncChip"); c.hidden=!syncOn();
+  c.className="sync-chip"+(st==="err"?" err":st==="busy"?" busy":"");
+  c.textContent=st==="ok"?"☁︎ Synced":st==="busy"?"☁︎ Syncing…":"☁︎ Not synced";
+  c.title=msg; renderSyncInfo();
+}
+function renderSyncInfo(){
+  const i=$("#syncInfo"); $("#syncOff").hidden=!syncOn();
+  if(!syncOn()){i.innerHTML="<em>Not connected.</em>";i.style.color="var(--muted)";return}
+  const last=SC.last?new Date(SC.last).toLocaleString(LOC,{dateStyle:"medium",timeStyle:"short"}):"never";
+  i.textContent=syncState==="err"?("Sync failed: "+syncMsg):("Connected · last synced "+last);
+  i.style.color=syncState==="err"?"var(--warn)":"var(--accent)";
+}
+async function doSync(){
+  if(!syncOn()) return;
+  if(syncing){again=true;return}
+  syncing=true; setChip("busy");
+  try{
+    const r=await fetch(SC.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({k:SC.key,state:S})});
+    const txt=await r.text(); let j;
+    try{j=JSON.parse(txt)}catch(e){throw new Error("Unexpected reply. Check the Web App access is set to Anyone.")}
+    if(!j.ok) throw new Error(j.err==="kunci"?"Secret key doesn't match KUNCI in Apps Script.":(j.err||"Server refused."));
+    S=normalize(mergeState(j.state,S));
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    SC.last=Date.now(); saveSC(); setChip("ok"); render();
+  }catch(e){
+    setChip("err",e.name==="TypeError"?"Can't reach Google. Check your connection and the Web App URL.":e.message);
+  }finally{ syncing=false; if(again){again=false;doSync()} }
+}
+$("#syncChip").onclick=()=>{ if(syncState==="err") $("#openSettings").click(); else doSync() };
+$("#fSync").onsubmit=e=>{
+  e.preventDefault();
+  const url=$("#syncUrl").value.trim(), key=$("#syncKey").value;
+  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){toast("URL must start with https://script.google.com/");return}
+  if(!key){toast("Enter your secret key");return}
+  SC={url,key,last:SC.url===url?SC.last:0}; saveSC(); doSync();
+};
+$("#syncOff").onclick=()=>{SC={};saveSC();$("#syncUrl").value="";$("#syncKey").value="";setChip("idle");toast("Disconnected. Data on this device is kept.")};
+$("#openSettings").onclick=()=>{ $("#syncUrl").value=SC.url||""; $("#syncKey").value=SC.key||""; renderSyncInfo(); openSettingsBase() };
+if(syncOn()){ setChip("ok"); doSync() } else renderSyncInfo();
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ render(); if(syncOn()) doSync() } });
+
+/* ===== RENDER ===== */
+function render(){
+  if(view==="today") renderToday();
+  if(view==="cal") renderCal();
+  if(view==="goals") renderTargets();
+  if(view==="doa") renderDoa();
+}
+render();
+</script>
+</body></html>
