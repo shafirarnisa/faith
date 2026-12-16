@@ -50,7 +50,7 @@ header.app{display:flex;align-items:flex-start;gap:8px;padding:20px 0 8px}
 .sync-chip.busy{color:var(--muted)}
 
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 nav.tabs button{border:0;background:none;padding:9px 0 11px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.72rem;font-weight:600;color:var(--muted)}
 nav.tabs svg{width:22px;height:22px}
 nav.tabs button.on{color:var(--accent)}
@@ -183,6 +183,51 @@ dialog::backdrop{background:rgba(15,30,20,.45)}
 .itm input{flex:1;min-width:0;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
 .itm select{font:inherit;font-size:.8rem;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);max-width:110px}
 .itm button{border:1px solid var(--line);background:var(--bg);border-radius:8px;width:30px;height:32px;padding:0;flex:none}
+/* ===== money ===== */
+.msum .top{display:flex;justify-content:space-between;align-items:center}
+.msum .big{font-size:2rem;font-weight:800;letter-spacing:-.03em;color:var(--accent);margin:2px 0 12px;font-variant-numeric:tabular-nums}
+.msum .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.msum .three span{display:block;font-size:.72rem;color:var(--muted);font-style:italic}
+.msum .three b{font-size:clamp(.74rem,3.4vw,.98rem);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
+#v-money{padding-bottom:90px}
+.pos{color:var(--accent)} .neg{color:var(--warn)}
+.sec-row{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 8px}
+.sec-row h2.sec{margin:0}
+.pockets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.pk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px 12px 14px;text-align:left;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:2px;min-height:96px}
+.pk::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--pc)}
+.pk .nm{font-weight:700;font-size:.9rem;line-height:1.25}
+.pk .bal{font-weight:800;font-size:1.08rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pk .goal{font-size:.72rem;color:var(--muted);font-style:italic;margin-top:auto}
+.pk .progress{height:6px;margin:6px 0 4px}
+.pk .progress>i{background:var(--pc)}
+.pk.add{align-items:center;justify-content:center;border-style:dashed;color:var(--muted);font-weight:700}
+.pk.add::before{display:none}
+.txday{margin:14px 2px 6px;display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);font-weight:700}
+.txday i{font-weight:500}
+.tx{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:11px 2px;text-align:left}
+.tx + .tx{border-top:1px solid var(--line)}
+.tx .ic{flex:none;width:38px;height:38px;border-radius:12px;background:var(--accent-soft);display:grid;place-items:center;font-size:1.15rem}
+.tx .mid{flex:1;min-width:0}
+.tx .mid b{display:block;font-weight:600;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .mid span{display:block;font-size:.78rem;color:var(--muted);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .amt{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fab{position:fixed;right:max(18px,calc(50% - 302px));bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:15;width:58px;height:58px;border-radius:20px;border:0;
+  background:var(--accent);color:var(--on-accent);font-size:1.9rem;font-weight:500;line-height:1;box-shadow:0 6px 18px rgba(15,77,50,.3)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin-top:8px}
+.seg button{border:0;background:none;border-radius:9px;padding:8px 0;font-weight:700;font-size:.88rem;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.seg button.on[data-t="exp"]{color:var(--warn)}
+input.amt{font-size:1.6rem!important;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.swatches{display:flex;gap:8px;margin-top:4px}
+.swatches button{width:30px;height:30px;border-radius:50%;border:3px solid transparent;padding:0}
+.swatches button.on{border-color:var(--fg)}
+.catrow{display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.catrow input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.catrow input.e{width:52px;text-align:center}
+.catrow input.n{flex:1;min-width:0}
+.catrow button{border:1px solid var(--line);background:var(--bg);border-radius:8px;width:32px;height:34px;padding:0;flex:none}
+.pinfo{background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:.85rem}
 .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:.85rem;opacity:0;pointer-events:none;transition:.2s;z-index:50}
 .toast.on{opacity:1}
 .warnbar{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);font-size:.85rem;padding:8px 12px;border-radius:10px;margin-bottom:10px}
@@ -240,6 +285,31 @@ dialog::backdrop{background:rgba(15,30,20,.45)}
     <div class="card bars" id="perItem"></div>
   </section>
 
+  <!-- MONEY -->
+  <section class="view" id="v-money">
+    <div class="calhead">
+      <button class="navbtn" id="mPrev" aria-label="Previous month">‹</button>
+      <div class="t" id="mMonLabel"></div>
+      <button class="navbtn" id="mNext" aria-label="Next month">›</button>
+    </div>
+    <div class="card msum">
+      <div class="top"><span class="muted small"><em>Total in all pockets</em></span><button class="mini" id="mHide" aria-label="Hide amounts">👁 Hide</button></div>
+      <div class="big" id="mTotal">Rp 0</div>
+      <div class="three">
+        <div><span>Income</span><b class="pos" id="mInc">Rp 0</b></div>
+        <div><span>Expense</span><b class="neg" id="mExp">Rp 0</b></div>
+        <div><span>Net this month</span><b id="mNet">Rp 0</b></div>
+      </div>
+    </div>
+    <div class="sec-row"><h2 class="sec">Pockets <i>· tap to edit</i></h2></div>
+    <div class="pockets" id="pocketGrid"></div>
+    <div class="sec-row"><h2 class="sec">Spending <i>· by category</i></h2><button class="mini" id="editCats">Categories</button></div>
+    <div class="card bars" id="catBars"></div>
+    <div class="sec-row"><h2 class="sec">Transactions</h2></div>
+    <div id="txList"></div>
+    <button class="fab" id="addTx" aria-label="Add transaction">+</button>
+  </section>
+
   <!-- GOALS -->
   <section class="view" id="v-goals">
     <div id="tgList"></div>
@@ -266,6 +336,7 @@ dialog::backdrop{background:rgba(15,30,20,.45)}
 <nav class="tabs" aria-label="Menu"><div class="in">
   <button data-v="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m8 12 3 3 5-6"/></svg><span>Today</span></button>
   <button data-v="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="4"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/></svg><span>Calendar</span></button>
+  <button data-v="money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5.5A2.5 2.5 0 0 0 16.5 3h-11A2.5 2.5 0 0 0 3 5.5v13A2.5 2.5 0 0 0 5.5 21h13a2.5 2.5 0 0 0 2.5-2.5V10a2.5 2.5 0 0 0-2.5-2.5H5.5"/><circle cx="16.5" cy="14.25" r="1.3" fill="currentColor"/></svg><span>Money</span></button>
   <button data-v="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg><span>Goals</span></button>
   <button data-v="doa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><span>Duas</span></button>
 </div></nav>
@@ -320,9 +391,57 @@ dialog::backdrop{background:rgba(15,30,20,.45)}
   </div>
 </form></dialog>
 
+<dialog id="dTx"><form class="dlg f" id="fTx" method="dialog">
+  <h2 class="t" id="dTxTitle" tabindex="-1" autofocus>New transaction</h2>
+  <div class="seg" id="txType"><button type="button" data-t="exp">Expense</button><button type="button" data-t="inc">Income</button><button type="button" data-t="trf">Transfer</button></div>
+  <label for="txAmt">Amount</label><input id="txAmt" class="amt" inputmode="numeric" autocomplete="off" placeholder="Rp 0">
+  <div id="txCatWrap"><label>Category</label><div class="presets" id="txCats"></div></div>
+  <div class="two">
+    <div><label for="txPocket" id="txPLabel">From pocket</label><select id="txPocket"></select></div>
+    <div id="txToWrap"><label for="txTo">To pocket</label><select id="txTo"></select></div>
+  </div>
+  <div class="two">
+    <div><label for="txDate">Date</label><input id="txDate" type="date" required></div>
+    <div><label for="txNote">Note</label><input id="txNote" placeholder="optional"></div>
+  </div>
+  <div class="row-actions">
+    <button class="btn" type="submit">Save</button>
+    <button class="btn ghost" type="button" id="cancelTx">Cancel</button>
+    <span style="flex:1"></span>
+    <button class="btn danger" type="button" id="delTx" hidden>Delete</button>
+  </div>
+</form></dialog>
+
+<dialog id="dPocket"><form class="dlg f" id="fPocket" method="dialog">
+  <h2 class="t" id="dPocketTitle" tabindex="-1" autofocus>New pocket</h2>
+  <label for="pkName">Pocket name</label><input id="pkName" required placeholder="e.g. Emergency fund, Umrah, Monthly shopping">
+  <label>Colour</label><div class="swatches" id="pkColors"></div>
+  <label for="pkInit">Starting balance</label><input id="pkInit" class="amt" inputmode="numeric" autocomplete="off" placeholder="Rp 0">
+  <p class="small muted" style="margin:6px 0 0"><em>Optional goal for this pocket:</em></p>
+  <div class="two">
+    <div><label for="pkTarget">Target amount</label><input id="pkTarget" inputmode="numeric" autocomplete="off" placeholder="Rp 0"></div>
+    <div><label for="pkDue">Reach it by</label><input id="pkDue" type="date"></div>
+  </div>
+  <div class="pinfo" id="pkInfo" hidden></div>
+  <div class="row-actions">
+    <button class="btn" type="submit">Save</button>
+    <button class="btn ghost" type="button" id="cancelPocket">Cancel</button>
+    <span style="flex:1"></span>
+    <button class="btn danger" type="button" id="delPocket" hidden>Delete</button>
+  </div>
+</form></dialog>
+
+<dialog id="dCats"><div class="dlg">
+  <h2 class="t" tabindex="-1" autofocus>Categories</h2>
+  <div class="seg" id="catType" style="grid-template-columns:1fr 1fr"><button type="button" data-t="exp" class="on">Expense</button><button type="button" data-t="inc">Income</button></div>
+  <p class="small muted"><em>Emoji + name. Removing a category keeps old transactions (shown as "Uncategorised").</em></p>
+  <div id="catEditor"></div>
+  <div class="row-actions"><button class="btn ghost" id="addCat">+ Add category</button><span style="flex:1"></span><button class="btn" id="closeCats">Done</button></div>
+</div></dialog>
+
 <dialog id="dSettings"><div class="dlg">
   <h2 class="t" tabindex="-1" autofocus>Settings</h2>
-  <p class="small muted" style="margin:0"><em>Version 4 · duas are editable in the Duas tab.</em></p>
+  <p class="small muted" style="margin:0"><em>Version 5 · Money tab added.</em></p>
 
   <h2 class="sec">Google Sheets sync</h2>
   <p class="small muted" style="margin-top:0"><em>Paste your Apps Script Web App URL and the same secret key as <code>KUNCI</code>. Do this on each device.</em></p>
@@ -417,7 +536,13 @@ function seedDuas(){ // built-in duas become your editable list
     ar:d.parts.map(p=>p.ar).join("\n"),lat:d.parts.map(p=>p.lat).join("\n"),tr:d.parts.map(p=>p.tr).join("\n"),src:d.src||""})));
   return out;
 }
-function blank(){return {v:2,items:DEFAULT_ITEMS.map(x=>({...x})),itemsT:0,log:{},logT:{},targets:[],targetsT:0,prog:{},progT:{},duas:seedDuas(),duasT:0,updated:Date.now()}}
+function defMoney(){
+  const c=(a)=>a.map(([id,e,n])=>({id,e,n}));
+  return {pockets:[{id:"main",name:"Main wallet",initial:0,color:0}],
+    cats:{exp:c([["food","🍽️","Food & drinks"],["transport","🚗","Transport"],["shopping","🛍️","Shopping"],["bills","🧾","Bills"],["health","💊","Health"],["sadaqah","🤲","Sadaqah"],["fun","🎉","Fun"],["other-e","📦","Other"]]),
+          inc:c([["salary","💼","Salary"],["business","📈","Business"],["gift","🎁","Gift"],["other-i","➕","Other"]])}};
+}
+function blank(){return {v:2,items:DEFAULT_ITEMS.map(x=>({...x})),itemsT:0,log:{},logT:{},targets:[],targetsT:0,prog:{},progT:{},duas:seedDuas(),duasT:0,money:defMoney(),moneyT:0,updated:Date.now()}}
 function fixItems(items){ // add kind (fard/sunnah/other) to items from older versions
   return items.map(i=>{const k=i.k||(i.type==="w"?"fard":OTHER_IDS.includes(i.id)?"other":"sunnah");return {...i,k,type:k==="fard"?"w":"s"}});
 }
@@ -431,7 +556,8 @@ function normalize(d){
     items:fixItems(Array.isArray(d.items)&&d.items.length?d.items:b.items), itemsT:d.itemsT||0,
     log:d.log||{}, logT:d.logT||{}, targets:Array.isArray(d.targets)?d.targets:[], targetsT:d.targetsT||0,
     prog:d.prog||{}, progT:d.progT||{},
-    duas:Array.isArray(d.duas)?d.duas:seedDuas(), duasT:d.duasT||0, updated:d.updated||Date.now()};
+    duas:Array.isArray(d.duas)?d.duas:seedDuas(), duasT:d.duasT||0,
+    money:d.money&&Array.isArray(d.money.pockets)&&d.money.cats?d.money:defMoney(), moneyT:d.moneyT||0, updated:d.updated||Date.now()};
   for(const x in d) if(!(x in o)) o[x]=d[x]; // keep fields from newer versions
   if(d.v!==2){
     for(const x in o.log) o.logT[x]=o.logT[x]||1;
@@ -774,7 +900,9 @@ $("#copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(dump());
 function restore(txt){
   try{const d=JSON.parse(txt); if(!d||typeof d!=="object"||!("log" in d)) throw 0;
     S=normalize(d); const now=Date.now();
-    S.itemsT=now; S.targetsT=now; S.duasT=now; for(const x in S.log) S.logT[x]=now; for(const x in S.prog) S.progT[x]=now;
+    S.itemsT=now; S.targetsT=now; S.duasT=now; S.moneyT=now;
+    for(const x in S) if(/^tx_[a-z0-9]+$/.test(x)) S[x+"T"]=now;
+    for(const x in S.log) S.logT[x]=now; for(const x in S.prog) S.progT[x]=now;
     save(); render(); renderItems(); toast("Data restored")}
   catch(e){toast("That backup isn't valid")}
 }
@@ -831,12 +959,190 @@ $("#openSettings").onclick=()=>{ $("#syncUrl").value=SC.url||""; $("#syncKey").v
 if(syncOn()){ setChip("ok"); doSync() } else renderSyncInfo();
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ render(); if(syncOn()) doSync() } });
 
+/* ===== MONEY =====
+   Pockets & categories live in S.money (synced as a whole).
+   Each transaction is its own synced field "tx_<id>", so entries made on two devices never overwrite each other. */
+const PCOL=["#0F4D32","#B39457","#4F7C5E","#B83A35","#2E6B8A","#7A5C99"];
+let mMon=new Date(today().getFullYear(),today().getMonth(),1);
+let hideAmt=pref.get("hideAmt")==="1";
+const parseAmt=s=>Number(String(s||"").replace(/[^0-9]/g,""))||0;
+const fmtIn=n=>n?"Rp "+Number(n).toLocaleString("id-ID"):"";
+const rp=(n,force)=>{ if(hideAmt&&!force) return "Rp •••••"; const v=Math.round(Number(n)||0); return (v<0?"−":"")+"Rp "+Math.abs(v).toLocaleString("id-ID") };
+const pocketById=id=>S.money.pockets.find(p=>p.id===id);
+const catById=(type,id)=>(S.money.cats[type]||[]).find(c=>c.id===id);
+function txList(){const out=[];for(const key in S){if(/^tx_[a-z0-9]+$/.test(key)&&S[key]&&typeof S[key]==="object") out.push(S[key])}return out}
+function putTx(tx){S["tx_"+tx.id]=tx;S["tx_"+tx.id+"T"]=Date.now();save()}
+function removeTx(id){S["tx_"+id]=null;S["tx_"+id+"T"]=Date.now();save()}
+function balances(){
+  const b={}; S.money.pockets.forEach(p=>b[p.id]=Number(p.initial)||0);
+  txList().forEach(x=>{const a=Number(x.a)||0;
+    if(x.t==="inc"){if(x.p in b)b[x.p]+=a}
+    else if(x.t==="exp"){if(x.p in b)b[x.p]-=a}
+    else if(x.t==="trf"){if(x.p in b)b[x.p]-=a; if(x.to in b)b[x.to]+=a}});
+  return b;
+}
+function monthsLeft(due){const t=today(),d=P(due);if(d<t) return 0;return Math.max(1,(d.getFullYear()-t.getFullYear())*12+(d.getMonth()-t.getMonth())+(d.getDate()>=t.getDate()?1:0))}
+$("#mPrev").onclick=()=>{mMon=new Date(mMon.getFullYear(),mMon.getMonth()-1,1);renderMoney()};
+$("#mNext").onclick=()=>{mMon=new Date(mMon.getFullYear(),mMon.getMonth()+1,1);renderMoney()};
+function setHide(v){hideAmt=v;pref.set("hideAmt",v?"1":"0");$("#mHide").textContent=v?"👁 Show":"👁 Hide";renderMoney()}
+$("#mHide").onclick=()=>setHide(!hideAmt);
+function renderMoney(){
+  $("#mHide").textContent=hideAmt?"👁 Show":"👁 Hide";
+  $("#mMonLabel").textContent=mMon.toLocaleDateString(LOC,{month:"long",year:"numeric"});
+  const ym=`${mMon.getFullYear()}-${pad(mMon.getMonth()+1)}`, all=txList(), month=all.filter(x=>x.d&&x.d.startsWith(ym));
+  const bal=balances(), total=Object.values(bal).reduce((s,v)=>s+v,0);
+  const inc=month.filter(x=>x.t==="inc").reduce((s,x)=>s+(+x.a||0),0), exp=month.filter(x=>x.t==="exp").reduce((s,x)=>s+(+x.a||0),0);
+  $("#mTotal").textContent=rp(total); $("#mInc").textContent=rp(inc); $("#mExp").textContent=rp(exp);
+  const net=$("#mNet"); net.textContent=rp(inc-exp); net.className=inc-exp>=0?"pos":"neg";
+  // pockets
+  $("#pocketGrid").innerHTML=S.money.pockets.map(p=>{
+    const v=bal[p.id]||0, col=PCOL[p.color||0]||PCOL[0]; let g="";
+    if(p.target>0){
+      const pct=Math.max(0,Math.min(100,v/p.target*100)), rem=Math.max(0,p.target-v);
+      let line=rem<=0?"Goal reached 🎉":`${Math.floor(pct)}% of ${rp(p.target)}`;
+      if(rem>0&&p.due){const m=monthsLeft(p.due); line+=m?` · ${rp(Math.ceil(rem/m))}/mo`:" · past due"}
+      g=`<div class="progress"><i style="width:${pct}%"></i></div><div class="goal">${line}</div>`;
+    }
+    return `<button class="pk" style="--pc:${col}" data-pk="${esc(p.id)}"><span class="nm">${esc(p.name)}</span><span class="bal ${v<0?"neg":""}">${rp(v)}</span>${g}</button>`;
+  }).join("")+`<button class="pk add" id="addPocket">+ New pocket</button>`;
+  // categories
+  const byCat={}; month.filter(x=>x.t==="exp").forEach(x=>byCat[x.c]=(byCat[x.c]||0)+(+x.a||0));
+  const rows=Object.entries(byCat).sort((a,b)=>b[1]-a[1]), max=rows.length?rows[0][1]:0;
+  $("#catBars").innerHTML=rows.length?rows.map(([cid,v])=>{const c=catById("exp",cid);
+    return `<div class="r"><span>${c?esc(c.e+" "+c.n):"Uncategorised"}</span><div class="progress"><i style="width:${max?v/max*100:0}%;background:var(--warn)"></i></div><span style="width:auto;min-width:46px">${exp?Math.round(v/exp*100):0}%</span></div>`}).join("")
+    :`<p class="small muted" style="margin:0"><em>No spending logged this month.</em></p>`;
+  // transactions
+  const days={}; month.forEach(x=>(days[x.d]=days[x.d]||[]).push(x));
+  const keys=Object.keys(days).sort().reverse();
+  $("#txList").innerHTML=keys.length?keys.map(dk=>{
+    const list=days[dk].sort((a,b)=>(b.ts||0)-(a.ts||0));
+    const dayNet=list.reduce((s,x)=>s+(x.t==="inc"?+x.a:x.t==="exp"?-x.a:0),0);
+    return `<div class="txday"><span>${P(dk).toLocaleDateString(LOC,{weekday:"short",day:"numeric",month:"short"})}</span><i>${dayNet?rp(dayNet):""}</i></div>
+    <div class="card" style="padding:2px 14px">${list.map(x=>{
+      const pk=pocketById(x.p), to=pocketById(x.to);
+      let ic,title,sub,amt,cls;
+      if(x.t==="trf"){ic="⇄";title=x.n||"Transfer";sub=`${pk?pk.name:"—"} → ${to?to.name:"—"}`;amt=rp(x.a);cls=""}
+      else{const c=catById(x.t,x.c); ic=c?c.e:"•"; title=x.n||(c?c.n:"Uncategorised"); sub=(x.n&&c?c.n+" · ":"")+(pk?pk.name:"—");
+        amt=(x.t==="inc"?"+":"−")+rp(x.a).replace("−",""); cls=x.t==="inc"?"pos":"neg"}
+      return `<button class="tx" data-tx="${esc(x.id)}"><span class="ic">${esc(ic)}</span><span class="mid"><b>${esc(title)}</b><span>${esc(sub)}</span></span><span class="amt ${cls}">${amt}</span></button>`}).join("")}</div>`}).join("")
+    :`<div class="card muted empty"><em>No transactions in ${esc(mMon.toLocaleDateString(LOC,{month:"long"}))}. Tap + to add one.</em></div>`;
+}
+$("#pocketGrid").onclick=e=>{const b=e.target.closest("[data-pk]"); if(b) openPocket(pocketById(b.dataset.pk)); else if(e.target.closest("#addPocket")) openPocket(null)};
+$("#txList").onclick=e=>{const b=e.target.closest("[data-tx]"); if(b) openTx(S["tx_"+b.dataset.tx])};
+
+/* amount inputs: live thousand separators */
+document.querySelectorAll("#txAmt,#pkInit,#pkTarget").forEach(inp=>inp.addEventListener("input",()=>{const n=parseAmt(inp.value);inp.value=fmtIn(n)}));
+
+/* transaction dialog */
+let txEdit=null, txType="exp", txCat=null;
+function fillPocketSelect(sel,val){sel.innerHTML=S.money.pockets.map(p=>`<option value="${esc(p.id)}"${p.id===val?" selected":""}>${esc(p.name)}</option>`).join("")}
+function renderTxForm(){
+  document.querySelectorAll("#txType button").forEach(b=>b.classList.toggle("on",b.dataset.t===txType));
+  $("#txCatWrap").hidden=txType==="trf"; $("#txToWrap").hidden=txType!=="trf";
+  $("#txPLabel").textContent=txType==="inc"?"Into pocket":"From pocket";
+  const cats=S.money.cats[txType]||[];
+  if(txType!=="trf"&&!cats.some(c=>c.id===txCat)) txCat=cats[0]?cats[0].id:null;
+  $("#txCats").innerHTML=cats.map(c=>`<button type="button" data-c="${esc(c.id)}" class="${c.id===txCat?"on":""}">${esc(c.e)} ${esc(c.n)}</button>`).join("");
+}
+function openTx(x){
+  txEdit=x?x.id:null; txType=x?x.t:"exp"; txCat=x?x.c:null;
+  $("#dTxTitle").textContent=x?"Edit transaction":"New transaction";
+  $("#txAmt").value=x?fmtIn(x.a):"";
+  fillPocketSelect($("#txPocket"),x?x.p:S.money.pockets[0]?.id);
+  fillPocketSelect($("#txTo"),x?x.to:(S.money.pockets[1]||S.money.pockets[0])?.id);
+  const ym=`${mMon.getFullYear()}-${pad(mMon.getMonth()+1)}`, tk=k(today());
+  $("#txDate").value=x?x.d:(tk.startsWith(ym)?tk:ym+"-01");
+  $("#txNote").value=x?x.n||"":"";
+  $("#delTx").hidden=!x; renderTxForm(); $("#dTx").showModal();
+  if(!x) setTimeout(()=>$("#txAmt").focus(),50);
+}
+$("#addTx").onclick=()=>{ if(!S.money.pockets.length){toast("Create a pocket first");openPocket(null);return} openTx(null) };
+$("#txType").onclick=e=>{const b=e.target.closest("[data-t]"); if(b){txType=b.dataset.t; renderTxForm()}};
+$("#txCats").onclick=e=>{const b=e.target.closest("[data-c]"); if(b){txCat=b.dataset.c; renderTxForm()}};
+$("#cancelTx").onclick=()=>$("#dTx").close();
+$("#fTx").onsubmit=e=>{
+  e.preventDefault();
+  const a=parseAmt($("#txAmt").value);
+  if(!(a>0)){toast("Enter an amount");return}
+  const x={id:txEdit||uid(),t:txType,a,p:$("#txPocket").value,d:$("#txDate").value,n:$("#txNote").value.trim(),ts:txEdit&&S["tx_"+txEdit]?S["tx_"+txEdit].ts:Date.now()};
+  if(!x.d){toast("Pick a date");return}
+  if(txType==="trf"){x.to=$("#txTo").value; if(x.to===x.p){toast("Choose two different pockets");return}}
+  else x.c=txCat;
+  putTx(x); $("#dTx").close();
+  if(!x.d.startsWith(`${mMon.getFullYear()}-${pad(mMon.getMonth()+1)}`)) mMon=new Date(P(x.d).getFullYear(),P(x.d).getMonth(),1);
+  renderMoney(); toast(txEdit?"Updated":"Saved");
+};
+let delTxArm=false;
+$("#delTx").onclick=()=>{
+  if(!delTxArm){delTxArm=true;$("#delTx").textContent="Sure? Tap again";setTimeout(()=>{delTxArm=false;$("#delTx").textContent="Delete"},3000);return}
+  removeTx(txEdit); delTxArm=false; $("#delTx").textContent="Delete"; $("#dTx").close(); renderMoney(); toast("Deleted");
+};
+
+/* pocket dialog */
+let pkEdit=null, pkColor=0;
+function renderSwatches(){$("#pkColors").innerHTML=PCOL.map((c,i)=>`<button type="button" data-i="${i}" class="${i===pkColor?"on":""}" style="background:${c}" aria-label="Colour ${i+1}"></button>`).join("")}
+$("#pkColors").onclick=e=>{const b=e.target.closest("[data-i]"); if(b){pkColor=+b.dataset.i; renderSwatches()}};
+function openPocket(p){
+  pkEdit=p?p.id:null; pkColor=p?(p.color||0):S.money.pockets.length%PCOL.length;
+  $("#dPocketTitle").textContent=p?"Edit pocket":"New pocket";
+  $("#pkName").value=p?p.name:""; $("#pkInit").value=p?fmtIn(p.initial):"";
+  $("#pkTarget").value=p?fmtIn(p.target):""; $("#pkDue").value=p?p.due||"":"";
+  const info=$("#pkInfo");
+  if(p){const v=balances()[p.id]||0, n=txList().filter(x=>x.p===p.id||x.to===p.id).length;
+    info.hidden=false; info.innerHTML=`Current balance <b>${rp(v,true)}</b> · ${n} transaction${n===1?"":"s"}`}
+  else info.hidden=true;
+  $("#delPocket").hidden=!p; renderSwatches(); $("#dPocket").showModal();
+}
+$("#cancelPocket").onclick=()=>$("#dPocket").close();
+$("#fPocket").onsubmit=e=>{
+  e.preventDefault();
+  const name=$("#pkName").value.trim(); if(!name){toast("Give the pocket a name");return}
+  const p={id:pkEdit||"p-"+uid(),name,color:pkColor,initial:parseAmt($("#pkInit").value),target:parseAmt($("#pkTarget").value)||0,due:$("#pkDue").value||""};
+  const i=S.money.pockets.findIndex(x=>x.id===p.id); if(i>=0) S.money.pockets[i]=p; else S.money.pockets.push(p);
+  S.moneyT=Date.now(); save(); $("#dPocket").close(); renderMoney(); toast("Pocket saved");
+};
+let delPkArm=false;
+$("#delPocket").onclick=()=>{
+  const used=txList().some(x=>x.p===pkEdit||x.to===pkEdit);
+  if(used){toast("This pocket has transactions — move or delete them first");return}
+  if(S.money.pockets.length<=1){toast("Keep at least one pocket");return}
+  if(!delPkArm){delPkArm=true;$("#delPocket").textContent="Sure? Tap again";setTimeout(()=>{delPkArm=false;$("#delPocket").textContent="Delete"},3000);return}
+  S.money.pockets=S.money.pockets.filter(p=>p.id!==pkEdit); S.moneyT=Date.now(); save();
+  delPkArm=false; $("#delPocket").textContent="Delete"; $("#dPocket").close(); renderMoney(); toast("Pocket deleted");
+};
+
+/* categories dialog */
+let catType="exp";
+function renderCatEditor(){
+  document.querySelectorAll("#catType button").forEach(b=>b.classList.toggle("on",b.dataset.t===catType));
+  $("#catEditor").innerHTML=(S.money.cats[catType]||[]).map((c,i)=>`<div class="catrow" data-i="${i}">
+    <input class="e" value="${esc(c.e)}" aria-label="Emoji" maxlength="4"><input class="n" value="${esc(c.n)}" aria-label="Category name">
+    <button data-a="up" aria-label="Move up">↑</button><button data-a="del" aria-label="Remove">✕</button></div>`).join("");
+}
+$("#editCats").onclick=()=>{catType="exp";renderCatEditor();$("#dCats").showModal()};
+$("#catType").onclick=e=>{const b=e.target.closest("[data-t]"); if(b){catType=b.dataset.t;renderCatEditor()}};
+$("#catEditor").addEventListener("change",e=>{
+  const r=e.target.closest(".catrow"); if(!r) return; const c=S.money.cats[catType][+r.dataset.i];
+  if(e.target.classList.contains("e")) c.e=e.target.value.trim()||"•"; else {const v=e.target.value.trim(); if(v) c.n=v}
+  S.moneyT=Date.now(); save();
+});
+$("#catEditor").onclick=e=>{
+  const b=e.target.closest("button[data-a]"); if(!b) return; const L=S.money.cats[catType], i=+b.closest(".catrow").dataset.i;
+  if(b.dataset.a==="up"&&i>0) [L[i-1],L[i]]=[L[i],L[i-1]];
+  if(b.dataset.a==="del") L.splice(i,1);
+  S.moneyT=Date.now(); save(); renderCatEditor();
+};
+$("#addCat").onclick=()=>{S.money.cats[catType].push({id:"c-"+uid(),e:"•",n:"New category"});S.moneyT=Date.now();save();renderCatEditor();
+  const ins=$("#catEditor").querySelectorAll("input.n"); ins[ins.length-1].select()};
+$("#closeCats").onclick=()=>{$("#dCats").close();renderMoney()};
+
 /* ===== RENDER ===== */
 function render(){
   if(view==="today") renderToday();
   if(view==="cal") renderCal();
   if(view==="goals") renderTargets();
   if(view==="doa") renderDoa();
+  if(view==="money") renderMoney();
 }
 render();
 </script>
