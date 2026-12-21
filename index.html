@@ -193,6 +193,9 @@ dialog::backdrop{background:rgba(47,59,48,.42)}
 .itm input{flex:1;min-width:0;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
 .itm select{font:inherit;font-size:.8rem;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);max-width:110px}
 .itm button{border:1px solid var(--line);background:var(--bg);border-radius:8px;width:30px;height:32px;padding:0;flex:none}
+#itemEditor .itm{flex-wrap:wrap;padding:10px 0}
+#itemEditor .itm input{flex:1 1 100%;padding:8px 10px}
+#itemEditor .itm select{flex:1;max-width:none}
 /* ===== nav / home / planner ===== */
 nav.tabs button.home .hb{width:46px;height:46px;margin-top:-18px;border-radius:16px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;box-shadow:0 4px 14px rgba(60,77,62,.28)}
 nav.tabs button.home .hb svg{width:24px;height:24px}
@@ -424,6 +427,7 @@ input.amt{font-size:1.6rem!important;font-weight:800;letter-spacing:-.02em;font-
       <div class="txt"><b>Period day <i class="muted" style="font-weight:500">(haid)</i></b><span id="periodNote">Prayers are excused and won't break your streak.</span></div>
       <label class="switch"><input type="checkbox" id="periodToggle" aria-label="Mark as period day"><span class="trk"></span></label>
     </div>
+    <div class="sec-row"><h2 class="sec">Daily practices</h2><button class="mini" id="editPractices">✎ Edit list</button></div>
     <div class="card" style="padding:6px 14px"><ul class="chk" id="chkList"></ul></div>
     <div id="tqWrap">
       <h2 class="sec">Goals <i>· progress this day</i></h2>
@@ -627,9 +631,17 @@ input.amt{font-size:1.6rem!important;font-weight:800;letter-spacing:-.02em;font-
   <div class="row-actions"><span style="flex:1"></span><button class="btn" id="closePkOrder">Done</button></div>
 </div></dialog>
 
+<dialog id="dPractices"><div class="dlg">
+  <h2 class="t" tabindex="-1" autofocus>Daily practices</h2>
+  <p class="small muted" style="margin-top:0"><em>Fard and Sunnah prayers are excused on period days; "Other" (recitation, dhikr…) stays open.</em></p>
+  <div id="itemEditor"></div>
+  <div class="row-actions"><button class="btn ghost" id="addItem">+ Add practice</button></div>
+  <div class="row-actions" style="margin-top:16px"><button class="btn block" id="closePractices">Done</button></div>
+</div></dialog>
+
 <dialog id="dSettings"><div class="dlg">
   <h2 class="t" tabindex="-1" autofocus>Settings</h2>
-  <p class="small muted" style="margin:0"><em>Version 10.1 · tagline moved to footer.</em></p>
+  <p class="small muted" style="margin:0"><em>Version 10.2 · practices are edited from Ibadah → Tracker.</em></p>
 
   <h2 class="sec">Google Sheets sync</h2>
   <p class="small muted" style="margin-top:0"><em>Paste your Apps Script Web App URL and the same secret key as <code>KUNCI</code>. Do this on each device.</em></p>
@@ -642,11 +654,6 @@ input.amt{font-size:1.6rem!important;font-weight:800;letter-spacing:-.02em;font-
     </div>
   </form>
   <p class="small" id="syncInfo" style="margin:8px 0 0"></p>
-
-  <h2 class="sec">Daily practices</h2>
-  <p class="small muted" style="margin-top:0"><em>Fard and Sunnah prayers are excused on period days; "Other" (recitation, dhikr…) stays open.</em></p>
-  <div id="itemEditor"></div>
-  <div class="row-actions"><button class="btn ghost" id="addItem">+ Add practice</button></div>
 
   <h2 class="sec">Backup</h2>
   <p class="small muted" style="margin-top:0"><em>Your data lives in this browser (and in your Google Sheet when sync is on). Download a backup now and then.</em></p>
@@ -1139,7 +1146,9 @@ function tog(btn,cls,key){const set=on=>{btn.classList.toggle("on",on);document.
 
 
 /* ===== SETTINGS ===== */
-const openSettingsBase=()=>{renderItems();$("#dSettings").showModal()};
+const openSettingsBase=()=>{$("#dSettings").showModal()};
+$("#editPractices").onclick=()=>{renderItems();$("#dPractices").showModal()};
+$("#closePractices").onclick=()=>{$("#dPractices").close();render()};
 $("#closeSettings").onclick=()=>{$("#dSettings").close();render()};
 function renderItems(){
   $("#itemEditor").innerHTML=S.items.map((i,n)=>`<div class="itm" data-i="${n}">
