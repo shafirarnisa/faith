@@ -296,6 +296,7 @@ dialog.tall{max-height:94vh}
 .sortlist .pko .dot{width:12px;height:12px;border-radius:50%;flex:none}
 .sortlist .pko b{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sortlist .pko span.v{font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sortlist .pko small{color:var(--muted);font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38%}
 .sortlist .bm button.x{border:1px solid var(--line);background:var(--bg);border-radius:8px;width:32px;height:34px;padding:0;flex:none}
 /* ===== money ===== */
 .msum .top{display:flex;justify-content:space-between;align-items:center}
@@ -483,7 +484,7 @@ input.amt{font-size:1.6rem!important;font-weight:800;letter-spacing:-.02em;font-
       <button class="mini" id="manageBm" aria-label="Arrange bookmarks">⇅ Bookmarks</button>
     </div>
     <div class="chips" style="padding-top:0">
-      <button id="addDua">+ New note</button>
+      <button id="addDua">+ New note</button><button id="arrangeNotes">⇅ Arrange</button>
       <button id="aMinus" aria-label="Smaller Arabic">A−</button><button id="aPlus" aria-label="Larger Arabic">A+</button>
       <select id="arFont" aria-label="Arabic font">
         <option value="sch">Scheherazade New</option><option value="amiri">Amiri</option><option value="noto">Noto Naskh</option>
@@ -639,9 +640,16 @@ input.amt{font-size:1.6rem!important;font-weight:800;letter-spacing:-.02em;font-
   <div class="row-actions" style="margin-top:16px"><button class="btn block" id="closePractices">Done</button></div>
 </div></dialog>
 
+<dialog id="dNoteOrder"><div class="dlg">
+  <h2 class="t" tabindex="-1" autofocus>Arrange notes</h2>
+  <p class="small muted" style="margin:0" id="noteOrderHint"></p>
+  <div id="noteOrderList" class="sortlist"></div>
+  <div class="row-actions"><span style="flex:1"></span><button class="btn" id="closeNoteOrder">Done</button></div>
+</div></dialog>
+
 <dialog id="dSettings"><div class="dlg">
   <h2 class="t" tabindex="-1" autofocus>Settings</h2>
-  <p class="small muted" style="margin:0"><em>Version 10.2 · practices are edited from Ibadah → Tracker.</em></p>
+  <p class="small muted" style="margin:0"><em>Version 10.3 · arrange notes.</em></p>
 
   <h2 class="sec">Google Sheets sync</h2>
   <p class="small muted" style="margin-top:0"><em>Paste your Apps Script Web App URL and the same secret key as <code>KUNCI</code>. Do this on each device.</em></p>
@@ -1066,13 +1074,23 @@ function makeSortable(box,itemSel,done){
     document.addEventListener("pointermove",move,{passive:false});document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
   });
 }
-makeSortable($("#doaList"),".note",ids=>{
+function reorderNotes(ids){
   // put the visible notes in their new order, keeping hidden notes where they were
   const pos=S.duas.map((d,i)=>ids.includes(d.id)?i:-1).filter(i=>i>=0), byId=Object.fromEntries(S.duas.map(d=>[d.id,d]));
   const before=pos.map(i=>S.duas[i].id).join();
   ids.forEach((id,j)=>{S.duas[pos[j]]=byId[id]});
   if(before!==ids.join()){S.duasT=Date.now();save();toast("Order saved")}
-});
+}
+makeSortable($("#doaList"),".note",reorderNotes);
+makeSortable($("#noteOrderList"),".pko",reorderNotes);
+$("#arrangeNotes").onclick=()=>{
+  const list=S.duas.filter(d=>doaCat==="__all"||(d.labels||[]).includes(doaCat));
+  if(!list.length){toast("No notes to arrange");return}
+  $("#noteOrderHint").innerHTML=`<em>Drag ⋮⋮ to change the order${doaCat==="__all"?"":` within “${esc(doaCat)}”`}.</em>`;
+  $("#noteOrderList").innerHTML=list.map(d=>`<div class="pko" data-id="${esc(d.id)}"><span class="handle" aria-label="Drag to reorder">⋮⋮</span><b>${esc(d.t)}</b>${(d.labels||[]).length?`<small>${esc(d.labels.join(", "))}</small>`:""}</div>`).join("");
+  $("#dNoteOrder").showModal();
+};
+$("#closeNoteOrder").onclick=()=>{$("#dNoteOrder").close();renderDoa()};
 /* note editor */
 let editingDua=null, duLabels=[];
 function renderLabelChips(){
