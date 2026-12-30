@@ -312,7 +312,7 @@ dialog.tall{max-height:94vh}
 .pk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px 12px 14px;text-align:left;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:2px;min-height:96px}
 .pk::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--pc)}
 .pk .nm{font-weight:700;font-size:.9rem;line-height:1.25}
-.pk .bank{font-size:.7rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-1px}
+.pk .bank{font-size:.7rem;color:var(--muted);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-1px}
 .pk .bal{font-weight:800;font-size:1.08rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .pk .goal{font-size:.72rem;color:var(--muted);font-style:italic;margin-top:auto}
 .pk .progress{height:6px;margin:6px 0 4px}
@@ -653,7 +653,7 @@ input.amt{font-size:1.6rem!important;font-weight:800;letter-spacing:-.02em;font-
 
 <dialog id="dSettings"><div class="dlg">
   <h2 class="t" tabindex="-1" autofocus>Settings</h2>
-  <p class="small muted" style="margin:0"><em>Version 10.4 · pockets show where the money is kept.</em></p>
+  <p class="small muted" style="margin:0"><em>Version 10.5 · flower icon, “saved at” on pockets.</em></p>
 
   <h2 class="sec">Google Sheets sync</h2>
   <p class="small muted" style="margin-top:0"><em>Paste your Apps Script Web App URL and the same secret key as <code>KUNCI</code>. Do this on each device.</em></p>
@@ -1306,7 +1306,7 @@ function renderMoney(){
       if(rem>0&&p.due){const m=monthsLeft(p.due); line+=m?` · ${rp(Math.ceil(rem/m))}/mo`:" · past due"}
       g=`<div class="progress"><i style="width:${pct}%"></i></div><div class="goal">${line}</div>`;
     }
-    return `<button class="pk" style="--pc:${col}" data-pk="${esc(p.id)}"><span class="nm">${esc(p.name)}</span>${p.bank?`<span class="bank">🏦 ${esc(p.bank)}</span>`:""}<span class="bal ${v<0?"neg":""}">${rp(v)}</span>${g}</button>`;
+    return `<button class="pk" style="--pc:${col}" data-pk="${esc(p.id)}"><span class="nm">${esc(p.name)}</span>${p.bank?`<span class="bank">saved at ${esc(p.bank)}</span>`:""}<span class="bal ${v<0?"neg":""}">${rp(v)}</span>${g}</button>`;
   }).join("")+`<button class="pk add" id="addPocket">+ New pocket</button>`;
   // categories
   const byCat={}; month.filter(x=>x.t==="exp").forEach(x=>byCat[x.c]=(byCat[x.c]||0)+(+x.a||0));
@@ -1558,7 +1558,7 @@ $("#closeHabits").onclick=()=>{$("#dHabits").close();render()};
 const QUOTES=["small steps, every day.","do what you can, with what you have.","progress, not perfection.","the most beloved deeds are the consistent ones, even if small."];
 function renderHome(){
   const t=today(), tk=k(t), hr=new Date().getHours();
-  $("#hiLine").textContent=(hr<11?"Good morning":hr<15?"Good afternoon":hr<18?"Good evening":"Good night")+", SN";
+  $("#hiLine").textContent=(hr<11?"Good morning":hr<15?"Good afternoon":hr<18?"Good evening":"Good night")+", Shafira";
   $("#hiDate").textContent=fmtLong(t)+" · "+hijri(t);
   // ibadah
   const ap=applicable(tk), n=dayDone(tk), st=fardStreak();
