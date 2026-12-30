@@ -347,7 +347,36 @@ input.amt{font-size:1.6rem!important;font-weight:800;letter-spacing:-.02em;font-
 .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:.85rem;opacity:0;pointer-events:none;transition:.2s;z-index:50}
 .toast.on{opacity:1}
 .warnbar{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);font-size:.85rem;padding:8px 12px;border-radius:10px;margin-bottom:10px}
+#lock{position:fixed;inset:0;z-index:9999;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;padding-bottom:calc(24px + env(safe-area-inset-bottom));touch-action:manipulation;user-select:none;-webkit-user-select:none}
+html.locked #lock{display:flex}
+html.locked body>*:not(#lock):not(dialog){visibility:hidden}
+#lock .lk-ic{width:64px;height:64px;border-radius:16px}
+#lock h2{margin:0;font-size:1.05rem;font-weight:800;color:var(--title)}
+#lock .lk-msg{min-height:1.2em;font-size:.82rem;color:var(--muted);font-style:italic;text-align:center}
+#lock .lk-dots{display:flex;gap:14px;margin:4px 0 8px}
+#lock .lk-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--red);transition:.12s}
+#lock .lk-dots i.on{background:var(--red)}
+#lock .lk-dots.shake{animation:lkshake .35s}
+@keyframes lkshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#lock .lk-pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
+#lock .lk-pad button{width:72px;height:72px;border-radius:50%;border:1px solid var(--line);background:var(--card);font:inherit;font-size:1.5rem;font-weight:600;color:var(--fg);cursor:pointer}
+#lock .lk-pad button:active{background:var(--h0)}
+#lock .lk-pad button.ghost{border:none;background:none;font-size:.9rem;color:var(--muted)}
+#lock .lk-pad button:disabled{opacity:.35}
 </style></head><body>
+<div id="lock" role="dialog" aria-modal="true" aria-label="App lock">
+  <img class="lk-ic" src="icon-180.png" alt="">
+  <h2 id="lkTitle">Enter PIN</h2>
+  <div class="lk-dots" id="lkDots"><i></i><i></i><i></i><i></i></div>
+  <div class="lk-msg" id="lkMsg"></div>
+  <div class="lk-pad" id="lkPad">
+    <button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button>
+    <button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button>
+    <button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button>
+    <button class="ghost" id="lkAlt">Forgot?</button><button data-n="0">0</button><button class="ghost" id="lkDel" aria-label="Delete">⌫</button>
+  </div>
+</div>
+<script>try{if(localStorage.getItem("jurnal-ibadah-lock"))document.documentElement.classList.add("locked")}catch(e){}</script>
 
 <div class="wrap">
   <header class="app">
@@ -653,7 +682,7 @@ input.amt{font-size:1.6rem!important;font-weight:800;letter-spacing:-.02em;font-
 
 <dialog id="dSettings"><div class="dlg">
   <h2 class="t" tabindex="-1" autofocus>Settings</h2>
-  <p class="small muted" style="margin:0"><em>Version 10.5 · flower icon, “saved at” on pockets.</em></p>
+  <p class="small muted" style="margin:0"><em>Version 10.6 · app lock (PIN).</em></p>
 
   <h2 class="sec">Google Sheets sync</h2>
   <p class="small muted" style="margin-top:0"><em>Paste your Apps Script Web App URL and the same secret key as <code>KUNCI</code>. Do this on each device.</em></p>
@@ -666,6 +695,10 @@ input.amt{font-size:1.6rem!important;font-weight:800;letter-spacing:-.02em;font-
     </div>
   </form>
   <p class="small" id="syncInfo" style="margin:8px 0 0"></p>
+
+  <h2 class="sec">App lock</h2>
+  <p class="small muted" style="margin-top:0" id="lockInfo"></p>
+  <div class="row-actions" style="margin-top:6px"><button class="btn ghost" id="lockSet"></button><button class="btn ghost" id="lockOff">Turn off</button></div>
 
   <h2 class="sec">Backup</h2>
   <p class="small muted" style="margin-top:0"><em>Your data lives in this browser (and in your Google Sheet when sync is on). Download a backup now and then.</em></p>
@@ -833,6 +866,62 @@ const fmtLong=d=>d.toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"l
 const fmtShort=d=>d.toLocaleDateString(LOC,{day:"numeric",month:"short",year:"numeric"});
 const nf=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:1});
 function hijri(d){try{return new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(d)}catch(e){return ""}}
+/* ---------- App lock (PIN, per device) ---------- */
+const LOCK_KEY="jurnal-ibadah-lock";
+const Lock=(()=>{
+  let mode="unlock", buf="", first="", fails=0, waitUntil=0, onDone=null, hiddenAt=0;
+  const cfg=()=>{try{return JSON.parse(localStorage.getItem(LOCK_KEY)||"null")}catch(e){return null}};
+  const hash=async(pin,salt)=>{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")};
+  const el=id=>document.getElementById(id);
+  const dots=()=>{[...el("lkDots").children].forEach((d,i)=>d.classList.toggle("on",i<buf.length))};
+  const msg=m=>{el("lkMsg").textContent=m||""};
+  const shake=()=>{const d=el("lkDots");d.classList.remove("shake");void d.offsetWidth;d.classList.add("shake")};
+  function show(m,cb){
+    mode=m; buf=""; first=""; onDone=cb||null; dots(); msg("");
+    el("lkTitle").textContent=m==="unlock"?"Enter PIN":m==="set"?"Choose a 4-digit PIN":"Enter current PIN";
+    el("lkAlt").textContent=m==="unlock"?"Forgot?":"Cancel";
+    document.documentElement.classList.add("locked");
+  }
+  function hide(){document.documentElement.classList.remove("locked");buf="";dots()}
+  async function full(){
+    if(mode==="set"){
+      if(!first){first=buf;buf="";dots();el("lkTitle").textContent="Enter it again";return}
+      if(first!==buf){first="";buf="";dots();shake();el("lkTitle").textContent="Choose a 4-digit PIN";msg("PINs didn't match — try again.");return}
+      const salt=crypto.getRandomValues(new Uint32Array(2)).join("-");
+      localStorage.setItem(LOCK_KEY,JSON.stringify({salt,hash:await hash(buf,salt)}));
+      hide(); onDone&&onDone(); return;
+    }
+    const c=cfg(); if(!c){hide();return}
+    if(await hash(buf,c.salt)===c.hash){fails=0;hide();onDone&&onDone();return}
+    fails++; buf=""; dots(); shake();
+    if(fails>=5){waitUntil=Date.now()+30000;fails=0;msg("Too many tries — wait 30 seconds.");tick()} else msg("Wrong PIN.");
+  }
+  function tick(){const s=Math.ceil((waitUntil-Date.now())/1000);
+    el("lkPad").querySelectorAll("button[data-n]").forEach(b=>b.disabled=s>0);
+    if(s>0){msg(`Too many tries — wait ${s}s.`);setTimeout(tick,1000)} else msg("")}
+  function press(n){if(Date.now()<waitUntil||buf.length>=4) return; buf+=n; dots(); if(buf.length===4) setTimeout(full,120)}
+  function init(){
+    el("lkPad").addEventListener("click",e=>{const b=e.target.closest("button[data-n]"); if(b) press(b.dataset.n)});
+    el("lkDel").onclick=()=>{buf=buf.slice(0,-1);dots()};
+    el("lkAlt").onclick=()=>{
+      if(mode!=="unlock"){hide();return}
+      msg("Forgot it? Remove the app from your home screen, add it again from Safari, then reconnect sync in ⚙︎ — your data comes back from Google Sheets.");
+    };
+    document.addEventListener("keydown",e=>{if(!document.documentElement.classList.contains("locked"))return;
+      if(/^[0-9]$/.test(e.key)){press(e.key);e.preventDefault()} else if(e.key==="Backspace"){buf=buf.slice(0,-1);dots();e.preventDefault()}});
+    document.addEventListener("visibilitychange",()=>{
+      if(document.hidden) hiddenAt=Date.now();
+      else if(cfg()&&hiddenAt&&Date.now()-hiddenAt>60000&&!document.documentElement.classList.contains("locked")){document.querySelectorAll("dialog[open]").forEach(d=>d.close());show("unlock")}
+    });
+    if(cfg()) show("unlock"); else hide();
+  }
+  return {init,show,cfg,off(){localStorage.removeItem(LOCK_KEY)}};
+})();
+function renderLockSettings(){
+  const on=!!Lock.cfg();
+  $("#lockInfo").innerHTML=on?"<em>On — asks for your PIN when the app opens and after 1 minute away. Set separately on each device.</em>":"<em>Off. Add a 4-digit PIN so others can't open the app on this device.</em>";
+  $("#lockSet").textContent=on?"Change PIN":"Set PIN"; $("#lockOff").hidden=!on;
+}
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1800)}
 const uid=()=>Math.random().toString(36).slice(2,9);
 $("#appName").innerHTML=APP_NAME; $("#appDesc").innerHTML=APP_DESC;
@@ -1168,7 +1257,13 @@ function tog(btn,cls,key){const set=on=>{btn.classList.toggle("on",on);document.
 
 
 /* ===== SETTINGS ===== */
-const openSettingsBase=()=>{$("#dSettings").showModal()};
+const openSettingsBase=()=>{renderLockSettings();$("#dSettings").showModal()};
+Lock.init();
+$("#lockSet").onclick=()=>{
+  const setNew=()=>{$("#dSettings").close();Lock.show("set",()=>{toast("PIN saved");renderLockSettings();$("#dSettings").showModal()})};
+  if(Lock.cfg()){$("#dSettings").close();Lock.show("verify",setNew)} else setNew();
+};
+$("#lockOff").onclick=()=>{$("#dSettings").close();Lock.show("verify",()=>{Lock.off();toast("App lock off");renderLockSettings();$("#dSettings").showModal()})};
 $("#editPractices").onclick=()=>{renderItems();$("#dPractices").showModal()};
 $("#closePractices").onclick=()=>{$("#dPractices").close();render()};
 $("#closeSettings").onclick=()=>{$("#dSettings").close();render()};
@@ -1306,7 +1401,7 @@ function renderMoney(){
       if(rem>0&&p.due){const m=monthsLeft(p.due); line+=m?` · ${rp(Math.ceil(rem/m))}/mo`:" · past due"}
       g=`<div class="progress"><i style="width:${pct}%"></i></div><div class="goal">${line}</div>`;
     }
-    return `<button class="pk" style="--pc:${col}" data-pk="${esc(p.id)}"><span class="nm">${esc(p.name)}</span>${p.bank?`<span class="bank">saved at ${esc(p.bank)}</span>`:""}<span class="bal ${v<0?"neg":""}">${rp(v)}</span>${g}</button>`;
+    return `<button class="pk" style="--pc:${col}" data-pk="${esc(p.id)}"><span class="nm">${esc(p.name)}</span>${p.bank?`<span class="bank">${esc(p.bank)}</span>`:""}<span class="bal ${v<0?"neg":""}">${rp(v)}</span>${g}</button>`;
   }).join("")+`<button class="pk add" id="addPocket">+ New pocket</button>`;
   // categories
   const byCat={}; month.filter(x=>x.t==="exp").forEach(x=>byCat[x.c]=(byCat[x.c]||0)+(+x.a||0));
