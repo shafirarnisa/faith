@@ -312,6 +312,7 @@ dialog.tall{max-height:94vh}
 .pk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px 12px 14px;text-align:left;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:2px;min-height:96px}
 .pk::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--pc)}
 .pk .nm{font-weight:700;font-size:.9rem;line-height:1.25}
+.pk .bank{font-size:.7rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-1px}
 .pk .bal{font-weight:800;font-size:1.08rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .pk .goal{font-size:.72rem;color:var(--muted);font-style:italic;margin-top:auto}
 .pk .progress{height:6px;margin:6px 0 4px}
@@ -578,6 +579,9 @@ input.amt{font-size:1.6rem!important;font-weight:800;letter-spacing:-.02em;font-
 <dialog id="dPocket"><form class="dlg f" id="fPocket" method="dialog">
   <h2 class="t" id="dPocketTitle" tabindex="-1" autofocus>New pocket</h2>
   <label for="pkName">Pocket name</label><input id="pkName" required placeholder="e.g. Emergency fund, Umrah, Monthly shopping">
+  <label for="pkBank">Kept at <span class="muted" style="font-weight:400">· bank / e-wallet / cash</span></label><input id="pkBank" list="pkBankList" autocomplete="off" placeholder="e.g. BCA, Jago, GoPay, Cash">
+  <datalist id="pkBankList"></datalist>
+  <p class="small muted" style="margin:4px 0 0"><em>Just the name — never put account numbers or PINs here.</em></p>
   <label>Colour</label><div class="swatches" id="pkColors"></div>
   <label for="pkInit">Starting balance</label><input id="pkInit" class="amt" inputmode="numeric" autocomplete="off" placeholder="Rp 0">
   <p class="small muted" style="margin:6px 0 0"><em>Optional goal for this pocket:</em></p>
@@ -649,7 +653,7 @@ input.amt{font-size:1.6rem!important;font-weight:800;letter-spacing:-.02em;font-
 
 <dialog id="dSettings"><div class="dlg">
   <h2 class="t" tabindex="-1" autofocus>Settings</h2>
-  <p class="small muted" style="margin:0"><em>Version 10.3 · arrange notes.</em></p>
+  <p class="small muted" style="margin:0"><em>Version 10.4 · pockets show where the money is kept.</em></p>
 
   <h2 class="sec">Google Sheets sync</h2>
   <p class="small muted" style="margin-top:0"><em>Paste your Apps Script Web App URL and the same secret key as <code>KUNCI</code>. Do this on each device.</em></p>
@@ -1302,7 +1306,7 @@ function renderMoney(){
       if(rem>0&&p.due){const m=monthsLeft(p.due); line+=m?` · ${rp(Math.ceil(rem/m))}/mo`:" · past due"}
       g=`<div class="progress"><i style="width:${pct}%"></i></div><div class="goal">${line}</div>`;
     }
-    return `<button class="pk" style="--pc:${col}" data-pk="${esc(p.id)}"><span class="nm">${esc(p.name)}</span><span class="bal ${v<0?"neg":""}">${rp(v)}</span>${g}</button>`;
+    return `<button class="pk" style="--pc:${col}" data-pk="${esc(p.id)}"><span class="nm">${esc(p.name)}</span>${p.bank?`<span class="bank">🏦 ${esc(p.bank)}</span>`:""}<span class="bal ${v<0?"neg":""}">${rp(v)}</span>${g}</button>`;
   }).join("")+`<button class="pk add" id="addPocket">+ New pocket</button>`;
   // categories
   const byCat={}; month.filter(x=>x.t==="exp").forEach(x=>byCat[x.c]=(byCat[x.c]||0)+(+x.a||0));
@@ -1328,7 +1332,7 @@ function renderMoney(){
 }
 function renderPkOrder(){
   const bal=balances();
-  $("#pkOrderList").innerHTML=S.money.pockets.map(p=>`<div class="pko" data-id="${esc(p.id)}"><span class="handle" aria-label="Drag to reorder">⋮⋮</span><span class="dot" style="background:${PCOL[p.color||0]}"></span><b>${esc(p.name)}</b><span class="v">${rp(bal[p.id]||0)}</span></div>`).join("");
+  $("#pkOrderList").innerHTML=S.money.pockets.map(p=>`<div class="pko" data-id="${esc(p.id)}"><span class="handle" aria-label="Drag to reorder">⋮⋮</span><span class="dot" style="background:${PCOL[p.color||0]}"></span><b>${esc(p.name)}</b>${p.bank?`<small>${esc(p.bank)}</small>`:""}<span class="v">${rp(bal[p.id]||0)}</span></div>`).join("");
 }
 $("#arrangePk").onclick=()=>{renderPkOrder();$("#dPkOrder").showModal()};
 $("#closePkOrder").onclick=()=>{$("#dPkOrder").close();renderMoney()};
@@ -1344,7 +1348,7 @@ document.querySelectorAll("#txAmt,#pkInit,#pkTarget").forEach(inp=>inp.addEventL
 
 /* transaction dialog */
 let txEdit=null, txType="exp", txCat=null;
-function fillPocketSelect(sel,val){sel.innerHTML=S.money.pockets.map(p=>`<option value="${esc(p.id)}"${p.id===val?" selected":""}>${esc(p.name)}</option>`).join("")}
+function fillPocketSelect(sel,val){sel.innerHTML=S.money.pockets.map(p=>`<option value="${esc(p.id)}"${p.id===val?" selected":""}>${esc(p.name)}${p.bank?" · "+esc(p.bank):""}</option>`).join("")}
 function renderTxForm(){
   document.querySelectorAll("#txType button").forEach(b=>b.classList.toggle("on",b.dataset.t===txType));
   $("#txCatWrap").hidden=txType==="trf"; $("#txToWrap").hidden=txType!=="trf";
@@ -1396,6 +1400,8 @@ function openPocket(p){
   $("#dPocketTitle").textContent=p?"Edit pocket":"New pocket";
   $("#pkName").value=p?p.name:""; $("#pkInit").value=p?fmtIn(p.initial):"";
   $("#pkTarget").value=p?fmtIn(p.target):""; $("#pkDue").value=p?p.due||"":"";
+  $("#pkBank").value=p?p.bank||"":"";
+  $("#pkBankList").innerHTML=[...new Set(S.money.pockets.map(x=>(x.bank||"").trim()).filter(Boolean))].map(b=>`<option value="${esc(b)}">`).join("");
   const info=$("#pkInfo");
   if(p){const v=balances()[p.id]||0, n=txList().filter(x=>x.p===p.id||x.to===p.id).length;
     info.hidden=false; info.innerHTML=`Current balance <b>${rp(v,true)}</b> · ${n} transaction${n===1?"":"s"}`}
@@ -1406,7 +1412,8 @@ $("#cancelPocket").onclick=()=>$("#dPocket").close();
 $("#fPocket").onsubmit=e=>{
   e.preventDefault();
   const name=$("#pkName").value.trim(); if(!name){toast("Give the pocket a name");return}
-  const p={id:pkEdit||"p-"+uid(),name,color:pkColor,initial:parseAmt($("#pkInit").value),target:parseAmt($("#pkTarget").value)||0,due:$("#pkDue").value||""};
+  const p={id:pkEdit||"p-"+uid(),name,color:pkColor,initial:parseAmt($("#pkInit").value),target:parseAmt($("#pkTarget").value)||0,due:$("#pkDue").value||"",bank:$("#pkBank").value.trim()};
+  if(!p.bank) delete p.bank;
   const i=S.money.pockets.findIndex(x=>x.id===p.id); if(i>=0) S.money.pockets[i]=p; else S.money.pockets.push(p);
   S.moneyT=Date.now(); save(); $("#dPocket").close(); renderMoney(); toast("Pocket saved");
 };
