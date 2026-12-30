@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#C94E4E">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Steady Steps">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -35,14 +36,23 @@ html,body,button,a,input,select,textarea,label,[role=checkbox]{touch-action:mani
 html,body{margin:0}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--fg);font-family:var(--f);font-size:16px;line-height:1.5;
-  padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased}
+  padding-top:0;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
 .switch input:focus-visible + .trk{outline:2px solid var(--sand-ink);outline-offset:2px}
 em,.it{font-style:italic}
 
-header.app{display:flex;align-items:center;gap:8px;padding:12px 0 6px}
+header.app{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:30;margin:0 -16px 14px;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px 18px;border-radius:0 0 26px 26px;
+  background:radial-gradient(circle at 88% 30%,rgba(248,252,172,.22) 0 26px,transparent 27px),radial-gradient(circle at 70% 110%,rgba(183,218,187,.35) 0 40px,transparent 41px),radial-gradient(circle at 8% -20%,rgba(248,252,172,.18) 0 46px,transparent 47px),#C94E4E;
+  box-shadow:0 6px 18px rgba(74,20,20,.12)}
+header.app .logo{width:30px;height:30px;border-radius:9px;flex:none}
+header.app .brand h1{font-size:1.2rem;color:#FFFFF6}
+header.app .brand h1 i{color:#F8FCAC}
+header.app .icon-btn{color:#FFFFF6}
+header.app .sync-chip{background:#F8FCAC;color:#4A1414}
+header.app .sync-chip.err{background:#FFFFF6;color:#B33A3A}
+header.app .sync-chip.busy{background:rgba(248,252,172,.75);color:#4A1414}
 .brand{flex:1;min-width:0}
 .brand h1{font-weight:800;font-size:1.12rem;letter-spacing:-.01em;margin:0;color:var(--title);line-height:1.2}
 .brand h1 i{font-weight:500;color:var(--sand-ink)}
@@ -380,6 +390,7 @@ html.locked body>*:not(#lock):not(dialog){visibility:hidden}
 
 <div class="wrap">
   <header class="app">
+    <img class="logo" src="icon-180.png" alt="">
     <div class="brand"><h1 id="appName"></h1></div>
     <button class="sync-chip" id="syncChip" hidden></button>
     <button class="icon-btn" id="openSettings" aria-label="Settings">⚙︎</button>
@@ -682,13 +693,14 @@ html.locked body>*:not(#lock):not(dialog){visibility:hidden}
 
 <dialog id="dSettings"><div class="dlg">
   <h2 class="t" tabindex="-1" autofocus>Settings</h2>
-  <p class="small muted" style="margin:0"><em>Version 10.6 · app lock (PIN).</em></p>
+  <p class="small muted" style="margin:0"><em>Version 10.8 · red bubbles header.</em></p>
 
   <h2 class="sec">Google Sheets sync</h2>
   <p class="small muted" style="margin-top:0"><em>Paste your Apps Script Web App URL and the same secret key as <code>KUNCI</code>. Do this on each device.</em></p>
   <form class="f" id="fSync" style="margin:0">
     <label for="syncUrl">Web App URL</label><input id="syncUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
-    <label for="syncKey">Secret key</label><input id="syncKey" type="password" autocomplete="off" placeholder="your secret key">
+    <label for="syncKey">Secret key</label><input id="syncKey" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="your secret key">
+    <label class="small muted" style="display:flex;align-items:center;gap:6px;font-weight:400;margin-top:6px"><input type="checkbox" id="syncShow" style="width:auto"> show key</label>
     <div class="row-actions" style="flex-wrap:wrap">
       <button class="btn" type="submit">Save &amp; sync</button>
       <button class="btn danger" type="button" id="syncOff" hidden>Disconnect</button>
@@ -1347,11 +1359,12 @@ async function doSync(){
 $("#syncChip").onclick=()=>{ if(syncState==="err") $("#openSettings").click(); else doSync() };
 $("#fSync").onsubmit=e=>{
   e.preventDefault();
-  const url=$("#syncUrl").value.trim(), key=$("#syncKey").value;
+  const url=$("#syncUrl").value.trim(), key=$("#syncKey").value.trim();
   if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){toast("URL must start with https://script.google.com/");return}
   if(!key){toast("Enter your secret key");return}
   SC={url,key,last:SC.url===url?SC.last:0}; saveSC(); doSync();
 };
+$("#syncShow").onchange=e=>{$("#syncKey").type=e.target.checked?"text":"password"};
 $("#syncOff").onclick=()=>{SC={};saveSC();$("#syncUrl").value="";$("#syncKey").value="";setChip("idle");toast("Disconnected. Data on this device is kept.")};
 $("#openSettings").onclick=()=>{ $("#syncUrl").value=SC.url||""; $("#syncKey").value=SC.key||""; renderSyncInfo(); openSettingsBase() };
 if(syncOn()){ setChip("ok"); doSync() } else renderSyncInfo();
